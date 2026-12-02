@@ -21,7 +21,7 @@ const { title, plans } = Astro.props;
 <section class="bg-background text-foreground py-20 px-6">
   <div class="mx-auto max-w-7xl">
     <h2 class="text-5xl md:text-6xl font-black text-center mb-16">{title}</h2>
-    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+    <div class:list={['grid gap-8 mx-auto', plans.length === 2 ? 'md:grid-cols-2 max-w-3xl' : 'md:grid-cols-3 max-w-5xl']}>
       {plans.map((plan) => (
         <article
           class:list={[
