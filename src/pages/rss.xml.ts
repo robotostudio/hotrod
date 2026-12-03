@@ -5,9 +5,11 @@ import { getPublishedPosts } from "../lib/content";
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
+
   if (!context.site) {
     throw new Error("`site` must be set in astro.config.mjs for the RSS feed.");
   }
+
   return rss({
     title: "Hotrod blog",
     description:

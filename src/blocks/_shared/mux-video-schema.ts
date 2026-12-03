@@ -4,7 +4,10 @@ import { MUX_MANIFEST } from "../../generated/mux-manifest";
 
 function suggestNearby(_badId: string): string {
   const known = Object.keys(MUX_MANIFEST);
-  if (known.length === 0) return "(none — manifest is empty)";
+
+  if (known.length === 0) {
+    return "(none — manifest is empty)";
+  }
   return known.slice(0, 3).join(", ");
 }
 
@@ -30,7 +33,7 @@ export const muxVideoSchema = z
   })
   .strict();
 
-export type MuxVideo = {
+export interface MuxVideo {
   playbackId: string;
   title: string;
-};
+}

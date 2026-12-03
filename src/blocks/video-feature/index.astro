@@ -4,18 +4,21 @@ import { Icon } from "astro-icon/components";
 import CheckerboardDivider from "../../components/checkerboard-divider.astro";
 import MuxVideo from "../../components/mux-video.astro";
 
-type Props = {
+interface Props {
   type: "video-feature";
   heading: string;
   body: string;
   video: { playbackId: string; title: string };
   badges: { value: string; label: string }[];
   tiles: { icon: string; label: string }[];
-};
+}
 
 const { heading, body, video, badges, tiles } = Astro.props;
+
 const topLeft = badges[0];
+
 const bottomRight = badges[1];
+
 const tileCols =
   tiles.length === 2
     ? "md:grid-cols-2"

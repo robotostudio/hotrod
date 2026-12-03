@@ -12,26 +12,35 @@ interface BlobEntry {
 }
 
 const GENERATED_DIR = "src/generated";
+
 const GENERATED_FILE = `${GENERATED_DIR}/blob-manifest.ts`;
 
 function inferContentType(pathname: string): string {
   const ext = pathname.split(".").pop()?.toLowerCase() ?? "";
+
   switch (ext) {
-    case "svg":
+    case "svg": {
       return "image/svg+xml";
+    }
     case "jpg":
-    case "jpeg":
+    case "jpeg": {
       return "image/jpeg";
-    case "png":
+    }
+    case "png": {
       return "image/png";
-    case "webp":
+    }
+    case "webp": {
       return "image/webp";
-    case "avif":
+    }
+    case "avif": {
       return "image/avif";
-    case "gif":
+    }
+    case "gif": {
       return "image/gif";
-    default:
+    }
+    default: {
       return "application/octet-stream";
+    }
   }
 }
 
@@ -40,6 +49,7 @@ async function buildManifest(logger: {
   warn: (msg: string) => void;
 }): Promise<Record<string, BlobEntry>> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
+
   if (!token) {
     throw new Error(
       "BLOB_READ_WRITE_TOKEN is not set. " +
@@ -50,16 +60,19 @@ async function buildManifest(logger: {
 
   const allBlobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
   let cursor: string | undefined = undefined;
+
   do {
     const page: Awaited<ReturnType<typeof list>> = await list({
       token,
       cursor,
     });
+
     allBlobs.push(...page.blobs);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
 
   const manifest: Record<string, BlobEntry> = {};
+
   for (const blob of allBlobs) {
     const contentType = inferContentType(blob.pathname);
     const dims = await probeDims(blob.url, blob.pathname, contentType, logger);
@@ -69,6 +82,7 @@ async function buildManifest(logger: {
       height: dims?.height ?? null,
     };
   }
+
   return manifest;
 }
 
@@ -80,8 +94,9 @@ async function probeDims(
 ): Promise<{ width: number; height: number } | null> {
   try {
     const result = await probe(url);
+
     return { width: result.width, height: result.height };
-  } catch (err) {
+  } catch (error) {
     if (contentType === "image/svg+xml") {
       logger.warn(
         `[blob-manifest] SVG "${key}" has no intrinsic dimensions; ` +
@@ -90,7 +105,7 @@ async function probeDims(
       return null;
     }
     throw new Error(
-      `[blob-manifest] Failed to probe dimensions for "${key}": ${(err as Error).message}`,
+      `[blob-manifest] Failed to probe dimensions for "${key}": ${(error as Error).message}`,
     );
   }
 }
@@ -102,6 +117,7 @@ async function writeManifest(
     .sort()
     .reduce<Record<string, BlobEntry>>((acc, k) => {
       acc[k] = manifest[k]!;
+
       return acc;
     }, {});
 

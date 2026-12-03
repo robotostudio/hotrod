@@ -5,7 +5,8 @@ import {
   getPublishedPages,
   getPublishedPosts,
 } from "../../lib/content";
-import { renderOgImage, type OgVariant } from "../../lib/og-image";
+import { renderOgImage } from "../../lib/og-image";
+import type { OgVariant } from "../../lib/og-image";
 
 type OgRouteProps = {
   title: string;
@@ -19,7 +20,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     getPublishedAuthors(),
   ]);
 
-  const entries: Array<{ params: { path: string }; props: OgRouteProps }> = [];
+  const entries: { params: { path: string }; props: OgRouteProps }[] = [];
 
   for (const page of pages) {
     const isHome = page.id === "index";
@@ -29,14 +30,16 @@ export const getStaticPaths: GetStaticPaths = async () => {
     });
   }
 
-  entries.push({
-    params: { path: "blog" },
-    props: { title: "Blog", variant: "page" },
-  });
-  entries.push({
-    params: { path: "authors" },
-    props: { title: "Authors", variant: "page" },
-  });
+  entries.push(
+    {
+      params: { path: "blog" },
+      props: { title: "Blog", variant: "page" },
+    },
+    {
+      params: { path: "authors" },
+      props: { title: "Authors", variant: "page" },
+    },
+  );
 
   for (const post of posts) {
     entries.push({
@@ -58,6 +61,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const GET: APIRoute = async ({ props }) => {
   const { title, variant } = props as OgRouteProps;
   const bytes = await renderOgImage({ title, variant });
+
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "image/png",

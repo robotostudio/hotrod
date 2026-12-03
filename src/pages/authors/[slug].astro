@@ -9,6 +9,7 @@ export async function getStaticPaths() {
     getPublishedAuthors(),
     getPublishedPosts(),
   ]);
+
   return authors.map((author) => ({
     params: { slug: author.id },
     props: {
@@ -19,6 +20,7 @@ export async function getStaticPaths() {
 }
 
 const { author, posts } = Astro.props;
+
 const { Content } = await render(author);
 ---
 

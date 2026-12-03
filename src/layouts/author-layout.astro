@@ -3,16 +3,19 @@ import type { CollectionEntry } from "astro:content";
 
 import BaseLayout from "./base-layout.astro";
 
-type Props = {
+interface Props {
   author: CollectionEntry<"authors">;
   posts: CollectionEntry<"blog">[];
-};
+}
 
 const { author, posts } = Astro.props;
+
 const { name, role, shortBio, social } = author.data;
 
 const baseUrl = Astro.site ?? Astro.url;
+
 const profileUrl = new URL(`/authors/${author.id}/`, baseUrl).toString();
+
 const sameAs = [
   social.twitter && `https://twitter.com/${social.twitter}`,
   social.github && `https://github.com/${social.github}`,

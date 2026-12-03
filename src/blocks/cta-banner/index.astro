@@ -2,7 +2,7 @@
 import CheckerboardDivider from "../../components/checkerboard-divider.astro";
 import Lucide from "../../components/lucide.astro";
 
-type Props = {
+interface Props {
   type: "cta-banner";
   title: string;
   text: string;
@@ -12,7 +12,7 @@ type Props = {
     variant: "filled" | "outlined";
     icon?: string;
   }[];
-};
+}
 
 const { title, text, buttons } = Astro.props;
 ---

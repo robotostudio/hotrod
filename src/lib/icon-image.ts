@@ -1,7 +1,9 @@
 import { render } from "takumi-js";
-import { container, type Node } from "takumi-js/helpers";
+import { container } from "takumi-js/helpers";
+import type { Node } from "takumi-js/helpers";
 
 const YELLOW = "#FFD700";
+
 const BLACK = "#000000";
 
 // Mirror of public/favicon.svg: 5x5 grid, black corners, yellow inner checker.
@@ -24,8 +26,10 @@ const YELLOW_CELLS = new Set<string>([
 function checkerNode(size: number): Node {
   const cellSize = size / 5;
   const rows: Node[] = [];
+
   for (let row = 0; row < 5; row++) {
     const cells: Node[] = [];
+
     for (let col = 0; col < 5; col++) {
       const isYellow = YELLOW_CELLS.has(`${col},${row}`);
       cells.push(
@@ -38,6 +42,7 @@ function checkerNode(size: number): Node {
         }),
       );
     }
+
     rows.push(
       container({
         style: {
@@ -50,6 +55,7 @@ function checkerNode(size: number): Node {
       }),
     );
   }
+
   return container({
     style: {
       display: "flex",

@@ -20,6 +20,7 @@ const {
 const entry = BLOB_MANIFEST[image.key as keyof typeof BLOB_MANIFEST] as
   | { url: string; width: number | null; height: number | null }
   | undefined;
+
 if (!entry) {
   throw new Error(
     `<BlobImage> called with unknown blob key "${image.key}". ` +

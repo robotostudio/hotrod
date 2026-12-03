@@ -6,9 +6,12 @@ import CheckerboardDivider from "../components/checkerboard-divider.astro";
 import SiteFooter from "../components/site-footer.astro";
 import SiteNav from "../components/site-nav.astro";
 
-type AuthorMeta = { name: string; url?: string };
+interface AuthorMeta {
+  name: string;
+  url?: string;
+}
 
-type Props = {
+interface Props {
   title: string;
   description: string;
   /** Optional override for `<meta name="description">` and og:description. Falls back to `description`. */
@@ -22,10 +25,12 @@ type Props = {
   markdownHref?: string;
   /** Override the default JSON-LD payload (e.g. Person schema for author pages). */
   jsonLd?: unknown;
-};
+}
 
 const SITE_NAME = "Hotrod";
+
 const ORG_NAME = "Roboto Studio";
+
 const ORG_URL = "https://robotostudio.com";
 
 const {
@@ -42,18 +47,27 @@ const {
 } = Astro.props;
 
 const pathname = Astro.url.pathname.replace(/\/$/, "");
+
 const isHome = pathname === "";
+
 const ogSlug = isHome ? "index" : pathname.replace(/^\//, "");
+
 const baseUrl = Astro.site ?? Astro.url;
+
 const ogImageUrl =
   ogImageOverride ?? new URL(`/og/${ogSlug}.png`, baseUrl).toString();
+
 const canonicalUrl = new URL(
   pathname === "" ? "/" : `${pathname}/`,
   baseUrl,
 ).toString();
+
 const fullTitle = isHome ? title : `${title} | ${SITE_NAME}`;
+
 const ogImageAlt = isHome ? title : `${title} — ${SITE_NAME}`;
+
 const seoDescription = metaDescription ?? description;
+
 const rssUrl = new URL("/rss.xml", baseUrl).toString();
 
 function buildDefaultJsonLd(): unknown {
@@ -62,6 +76,7 @@ function buildDefaultJsonLd(): unknown {
     name: ORG_NAME,
     url: ORG_URL,
   };
+
   if (type === "article") {
     return {
       "@context": "https://schema.org",
@@ -84,6 +99,7 @@ function buildDefaultJsonLd(): unknown {
       publisher,
     };
   }
+
   if (isHome) {
     return [
       {
@@ -99,6 +115,7 @@ function buildDefaultJsonLd(): unknown {
       },
     ];
   }
+
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",

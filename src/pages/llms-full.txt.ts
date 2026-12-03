@@ -4,6 +4,7 @@ import { getPublishedPosts } from "../lib/content";
 import { mdxToMarkdown } from "../lib/mdx-to-markdown";
 
 const SITE_NAME = "Hotrod";
+
 const SITE_SUMMARY =
   "An open-source Astro starter for sites that are designed, written, and maintained by coding agents.";
 

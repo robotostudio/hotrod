@@ -31,6 +31,7 @@ export const GET: APIRoute = () => {
       },
     ],
   };
+
   return new Response(JSON.stringify(manifest, null, 2), {
     headers: {
       "Content-Type": "application/manifest+json; charset=utf-8",

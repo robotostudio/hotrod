@@ -1,11 +1,11 @@
 ---
 import Lucide from "../../components/lucide.astro";
 
-type Props = {
+interface Props {
   type: "card-grid";
   title: string;
   items: { icon: string; title: string; description: string }[];
-};
+}
 
 const { title, items } = Astro.props;
 ---

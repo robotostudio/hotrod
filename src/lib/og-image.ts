@@ -1,18 +1,26 @@
 import { render } from "takumi-js";
-import { container, text, type Node } from "takumi-js/helpers";
+import { container, text } from "takumi-js/helpers";
+import type { Node } from "takumi-js/helpers";
 
 export type OgVariant = "page" | "home";
 
 const YELLOW = "#FFD700";
+
 const BLACK = "#000000";
+
 const WIDTH = 1200;
+
 const HEIGHT = 630;
+
 const SQUARE = 40;
+
 const COLUMNS = WIDTH / SQUARE;
+
 const STRIP_HEIGHT = SQUARE * 2;
 
 function chequerRow(blackFirst: boolean): Node {
   const cells: Node[] = [];
+
   for (let i = 0; i < COLUMNS; i++) {
     const isBlack = (i % 2 === 0) === blackFirst;
     cells.push(
@@ -25,6 +33,7 @@ function chequerRow(blackFirst: boolean): Node {
       }),
     );
   }
+
   return container({
     style: {
       display: "flex",
@@ -49,11 +58,20 @@ function chequerStrip(): Node {
 }
 
 function fitTitleSize(title: string): number {
-  const length = title.length;
-  if (length <= 24) return 96;
-  if (length <= 40) return 80;
-  if (length <= 60) return 64;
-  if (length <= 90) return 52;
+  const { length } = title;
+
+  if (length <= 24) {
+    return 96;
+  }
+  if (length <= 40) {
+    return 80;
+  }
+  if (length <= 60) {
+    return 64;
+  }
+  if (length <= 90) {
+    return 52;
+  }
   return 42;
 }
 
@@ -94,6 +112,7 @@ function pageVariant(title: string): Node {
 
 function homeVariant(): Node {
   const wordSize = 116;
+
   return container({
     style: {
       display: "flex",
@@ -155,5 +174,6 @@ export async function renderOgImage(opts: {
 }): Promise<Uint8Array> {
   const node =
     opts.variant === "home" ? homeVariant() : pageVariant(opts.title);
+
   return render(node, { width: WIDTH, height: HEIGHT });
 }

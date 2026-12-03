@@ -1,10 +1,10 @@
 ---
 import CheckerboardDivider from "../../components/checkerboard-divider.astro";
 
-type Props = {
+interface Props {
   type: "figures";
   items: { value: string; label: string }[];
-};
+}
 
 const { items } = Astro.props;
 ---

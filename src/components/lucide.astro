@@ -1,10 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 
-type Props = {
+interface Props {
   name: string;
   class?: string;
-};
+}
 
 const { name, class: className } = Astro.props;
 ---

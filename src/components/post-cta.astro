@@ -1,12 +1,12 @@
 ---
 import Lucide from "./lucide.astro";
 
-type Props = {
+interface Props {
   heading?: string;
   text?: string;
   buttonLabel?: string;
   href?: string;
-};
+}
 
 const {
   heading = "LIKE WHAT YOU SEE?",

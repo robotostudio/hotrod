@@ -17,6 +17,7 @@ const GENERATED_PATH = "src/generated/mux-manifest.ts";
 async function buildManifest(): Promise<Record<string, MuxEntry>> {
   const tokenId = process.env.MUX_TOKEN_ID;
   const tokenSecret = process.env.MUX_TOKEN_SECRET;
+
   if (!tokenId || !tokenSecret) {
     throw new Error(
       "MUX_TOKEN_ID and MUX_TOKEN_SECRET must both be set. " +
@@ -36,9 +37,12 @@ async function buildManifest(): Promise<Record<string, MuxEntry>> {
   }
 
   const manifest: Record<string, MuxEntry> = {};
+
   for (const asset of assets) {
     for (const pb of asset.playback_ids ?? []) {
-      if (pb.policy !== "public") continue;
+      if (pb.policy !== "public") {
+        continue;
+      }
       manifest[pb.id] = {
         assetId: asset.id,
         aspectRatio: asset.aspect_ratio ?? null,
@@ -48,6 +52,7 @@ async function buildManifest(): Promise<Record<string, MuxEntry>> {
       };
     }
   }
+
   return manifest;
 }
 
@@ -58,6 +63,7 @@ async function writeManifest(
     .sort()
     .reduce<Record<string, MuxEntry>>((acc, k) => {
       acc[k] = manifest[k]!;
+
       return acc;
     }, {});
 

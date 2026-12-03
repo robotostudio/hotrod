@@ -10,6 +10,7 @@ import { readingTime } from "../../lib/reading-time";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
+
   return posts.map((post, index) => ({
     params: { slug: post.id },
     props: {
@@ -21,15 +22,20 @@ export async function getStaticPaths() {
 }
 
 const { post, prev, next } = Astro.props;
+
 const author = await getEntry(post.data.author);
+
 if (!author) {
   throw new Error(
     `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
   );
 }
+
 const { Content } = await render(post);
+
 const { title, description, metaDescription, publishedAt, updatedAt, tags } =
   post.data;
+
 const category = tags[0] ? tags[0].toUpperCase() : null;
 ---
 

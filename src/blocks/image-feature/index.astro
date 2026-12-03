@@ -1,14 +1,14 @@
 ---
 import BlobImage from "../../components/blob-image.astro";
 
-type Props = {
+interface Props {
   type: "image-feature";
   heading: string;
   body: string;
   image: { key: string; alt: string };
   badge: string;
   stats: { value: string; label: string }[];
-};
+}
 
 const { heading, body, image, badge, stats } = Astro.props;
 ---

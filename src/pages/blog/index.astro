@@ -9,24 +9,34 @@ import { formatDate } from "../../lib/format-date";
 import { readingTime } from "../../lib/reading-time";
 
 const posts = await getPublishedPosts();
+
 const featured = posts.find((post) => post.data.featured);
+
 const regular = posts.filter((post) => !post.data.featured);
 
 const authorsById = new Map<string, string>();
+
 for (const post of posts) {
-  if (authorsById.has(post.data.author.id)) continue;
+  if (authorsById.has(post.data.author.id)) {
+    continue;
+  }
   const author = await getEntry(post.data.author);
+
   if (!author) {
     throw new Error(
       `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
     );
   }
+
   authorsById.set(author.id, author.data.name);
 }
 
 function authorName(id: string): string {
   const name = authorsById.get(id);
-  if (!name) throw new Error(`Missing author lookup for "${id}".`);
+
+  if (!name) {
+    throw new Error(`Missing author lookup for "${id}".`);
+  }
   return name;
 }
 

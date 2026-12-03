@@ -4,6 +4,7 @@ import { renderIcon } from "../lib/icon-image";
 
 export const GET: APIRoute = async () => {
   const bytes = await renderIcon(192);
+
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "image/png",

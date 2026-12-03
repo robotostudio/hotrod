@@ -4,10 +4,12 @@ import { BLOB_MANIFEST } from "../../generated/blob-manifest";
 
 function suggestNearby(badKey: string): string {
   const prefix = badKey.split("/")[0] ?? "";
+
   const close = Object.keys(BLOB_MANIFEST)
     .filter((candidate) => candidate.startsWith(prefix))
     .slice(0, 3);
-  return close.length
+
+  return close.length > 0
     ? close.join(", ")
     : "(none — manifest is empty or no prefix matches)";
 }
@@ -34,7 +36,7 @@ export const blobImageSchema = z
   })
   .strict();
 
-export type BlobImage = {
+export interface BlobImage {
   key: string;
   alt: string;
-};
+}

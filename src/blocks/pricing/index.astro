@@ -1,20 +1,20 @@
 ---
 import Lucide from "../../components/lucide.astro";
 
-type Plan = {
+interface Plan {
   name: string;
   price: string;
   unit: string;
   features: string[];
   featured: boolean;
   cta: { label: string; href: string };
-};
+}
 
-type Props = {
+interface Props {
   type: "pricing";
   title: string;
   plans: Plan[];
-};
+}
 
 const { title, plans } = Astro.props;
 ---

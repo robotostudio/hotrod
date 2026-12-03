@@ -8,6 +8,7 @@ import { getPublishedPages } from "../lib/content";
 
 export async function getStaticPaths() {
   const pages = await getPublishedPages();
+
   return pages.map((entry) => ({
     params: { slug: entry.id === "index" ? undefined : entry.id },
     props: { entry },
@@ -15,8 +16,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+
 const { title, description, metaDescription, publishedAt, updatedAt, blocks } =
   entry.data;
+
 const { Content } = await render(entry);
 ---
 

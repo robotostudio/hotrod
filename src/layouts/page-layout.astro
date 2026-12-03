@@ -1,13 +1,13 @@
 ---
 import BaseLayout from "./base-layout.astro";
 
-type Props = {
+interface Props {
   title: string;
   description: string;
   metaDescription?: string;
   publishedAt: Date;
   updatedAt?: Date;
-};
+}
 
 const { title, description, metaDescription, publishedAt, updatedAt } =
   Astro.props;

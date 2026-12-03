@@ -16,6 +16,7 @@ import { hotrodTaxiTheme } from "./src/integrations/shiki-hotrod-taxi.ts";
 // secrets like BLOB_READ_WRITE_TOKEN. Astro's CLI does not do this automatically
 // for the config layer — Vite's loadEnv reads the same files Vite would.
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+
 for (const [key, value] of Object.entries(env)) {
   if (process.env[key] === undefined) {
     process.env[key] = value;
