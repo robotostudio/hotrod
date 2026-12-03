@@ -84,7 +84,7 @@ literal, as every existing block does.
 `src/blocks/registry.ts`: import the schema and the component, then add one
 line to `blockSchemas` and one to `blockComponents`, using the same key.
 `blockComponents` is checked with `satisfies Record<keyof typeof
-blockSchemas, …>`, so a schema without a component fails `pnpm astro check`.
+blockSchemas, …>`, so a schema without a component fails `bun run check`.
 `build-blocks-field.ts` and `content.config.ts` pick up the new schema with no
 other change.
 
@@ -166,9 +166,9 @@ Pass `sizes` to `BlobImage` matching the column the image fills.
 ## 6. Verify
 
 ```sh
-pnpm astro check   # types, registry lockstep (needs env vars: `shelve pull`)
-pnpm build         # schemas, every page renders
-pnpm dev           # look at it
+bun run check     # types, registry lockstep, lint, format (needs env vars: `shelve pull`)
+bun run build     # schemas, every page renders
+bun run dev       # look at it
 ```
 
 Then look at the page at 375, 768 and 1440 px wide, next to the blocks above

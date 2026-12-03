@@ -21,8 +21,8 @@ through `CLAUDE.md`.
    codes or palette classes in components.
 5. **kebab-case filenames** for everything, including `.astro` files. Import
    bindings stay PascalCase (`import SiteNav from './site-nav.astro'`).
-6. **The build is the gate, then look.** `pnpm build` runs every schema. A
-   green build is not done: open the page in `pnpm dev` and check it at phone
+6. **The build is the gate, then look.** `bun run build` runs every schema. A
+   green build is not done: open the page in `bun run dev` and check it at phone
    and desktop width.
 7. **`main` deploys to production.** Work on a branch and open a pull request;
    never push to `main`. Every other branch gets a Vercel preview.
@@ -60,13 +60,15 @@ the task before starting.
 
 | Command | Does |
 |---|---|
-| `pnpm install` | Install dependencies |
-| `shelve pull` | Pull env vars from Shelve (project and env come from `shelve.json`). `pnpm dlx vercel env pull .env.local` works too. `dev`, `build` and `astro check` fail without `BLOB_READ_WRITE_TOKEN`, `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET`. |
-| `pnpm dev` | Dev server at `http://localhost:4321`, drafts included |
-| `pnpm build` | Production build; validates every page |
-| `pnpm astro check` | Type check |
+| `bun install` | Install dependencies |
+| `shelve pull` | Pull env vars from Shelve (project and env come from `shelve.json`). `bunx vercel env pull .env.local` works too. `dev`, `build`, `lint` and `check` fail without `BLOB_READ_WRITE_TOKEN`, `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET`. |
+| `bun run dev` | Dev server at `http://localhost:4321`, drafts included |
+| `bun run build` | Production build; validates every page |
+| `bun run check` | Type check (`astro check`), lint (oxlint) and format check (oxfmt) |
+| `bun run lint` | Lint with oxlint (runs `astro sync` first: the type-aware rules need its types) |
+| `bun run format` | Format every file with oxfmt |
 
-There is no test framework. Verification is `pnpm astro check`, `pnpm build`
+There is no test framework. Verification is `bun run check`, `bun run build`
 and looking at the page.
 
 ## When the build fails

@@ -23,7 +23,7 @@ These are persisted in agent memory; they're repeated here so anyone reading thi
 - **kebab-case for every file.** Components and layouts too. Astro tags must still be capitalized in templates (`<BaseLayout>`), so the import binding is PascalCase but the filename is kebab.
 - **Strict Zod everywhere.** `.strict()` on every collection schema. Custom error messages aimed at non-technical readers (the agent will surface them).
 - **`public/` is chrome only.** Favicons, manifest, robots, OG fallback. Content media (images, video) lives in **Vercel Blob** (images) and **Mux** (video). Schemas reference external storage, not local paths.
-- **No tests framework** is configured. Verification is `pnpm astro check` (types) + `pnpm build` (route generation + schema validation) + Playwright smoke. Don't add vitest unless a real need shows up.
+- **No tests framework** is configured. Verification is `bun run check` (types, lint, format) + `bun run build` (route generation + schema validation) + Playwright smoke. Don't add vitest unless a real need shows up.
 
 ## Phase 1 — Deploy to Vercel ✅
 

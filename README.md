@@ -7,8 +7,8 @@
 ## Getting started
 
 ```sh
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 The dev server runs at `http://localhost:4321`.
@@ -112,11 +112,14 @@ All commands run from the project root.
 
 | Command           | Action                                       |
 | :---------------- | :------------------------------------------- |
-| `pnpm install`    | Install dependencies                         |
-| `pnpm dev`        | Start the local dev server at `localhost:4321` |
-| `pnpm build`      | Build the production site to `./dist/`       |
-| `pnpm preview`    | Preview the production build locally         |
-| `pnpm astro ...`  | Run Astro CLI commands (`astro add`, `astro check`, etc.) |
+| `bun install`     | Install dependencies                         |
+| `bun run dev`     | Start the local dev server at `localhost:4321` |
+| `bun run build`   | Build the production site to `./dist/`       |
+| `bun run preview` | Preview the production build locally         |
+| `bun run check`   | Type check, lint (oxlint) and format check (oxfmt) |
+| `bun run lint`    | Lint with oxlint                             |
+| `bun run format`  | Format every file with oxfmt                 |
+| `bun run astro ...` | Run Astro CLI commands (`astro add`, `astro check`, etc.) |
 
 ## Deploying
 
@@ -136,21 +139,21 @@ Real env values live in the Vercel project (`roboto-pro/hotrod`) and are never c
 To sync them locally:
 
 ```sh
-pnpm dlx vercel env pull .env.local
+bunx vercel env pull .env.local
 ```
 
 This writes the current Development-environment values to `.env.local`, which is gitignored.
 
-To add or update an env var, use the Vercel dashboard or `pnpm dlx vercel env add <NAME> <environment>` — never paste values into chat or commit them to the repo.
+To add or update an env var, use the Vercel dashboard or `bunx vercel env add <NAME> <environment>` — never paste values into chat or commit them to the repo.
 
 ### Local preview of the production build
 
 ```sh
-pnpm build
-pnpm preview
+bun run build
+bun run preview
 ```
 
-`pnpm preview` serves the contents of `dist/` so you can sanity-check the production build before pushing.
+`bun run preview` serves the contents of `dist/` so you can sanity-check the production build before pushing.
 
 ## License
 

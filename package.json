@@ -11,12 +11,17 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "packageManager": "pnpm@10.28.0",
+  "packageManager": "bun@1.4.3",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "lint": "astro sync && oxlint",
+    "lint:fix": "astro sync && oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "astro check && oxlint && oxfmt --check"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
@@ -36,8 +41,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "@astrojs/compiler-rs": "^0.5.3",
     "@iconify-json/lucide": "^1.2.107",
+    "@robotostudio/oxc-config": "0.1.2",
     "@types/probe-image-size": "^7.2.5",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^6.0.3",
     "vite": "7.3.3"
   }

@@ -56,7 +56,7 @@ draft: true                        # new pages start true
 - `metaDescription` (optional, same 80–220 rule) overrides `description` in
   meta tags only. Use it when the on-page intro makes a poor search snippet.
 - `updatedAt` (optional ISO date): set it when you materially change a page.
-- `draft: true` renders in `pnpm dev` and is left out of production builds.
+- `draft: true` renders in `bun run dev` and is left out of production builds.
   Start every **new** page as a draft; flip it once the owner approves.
 - The Open Graph image is generated from `title` (`/og/<slug>.png`). There is
   no image field to set.
@@ -124,16 +124,16 @@ get two dividers back to back. Alternate yellow and black where you can.
 ## 7. Validate, then look
 
 ```sh
-pnpm build        # runs every Zod schema; the error names the file and field
-pnpm dev          # http://localhost:4321/<slug>
+bun run build     # runs every Zod schema; the error names the file and field
+bun run dev       # http://localhost:4321/<slug>
 ```
 
 - Both need the Blob and Mux tokens locally. If they are missing, run
   `shelve pull` (see Commands in `AGENTS.md`); never paste token values into
   chat.
 - Check whether a dev server is already running before starting another.
-- `pnpm build` checks a draft's frontmatter but does not render the page, so
+- `bun run build` checks a draft's frontmatter but does not render the page, so
   render errors on a draft (an unknown icon, for one) only show in
-  `pnpm dev`. Open every draft you touch in the dev server.
+  `bun run dev`. Open every draft you touch in the dev server.
 - A green build is not done. Open the page and read it at phone width and
   desktop width. Check the buttons go where they should.
