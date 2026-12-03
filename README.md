@@ -39,11 +39,11 @@ Static assets live in `public/`. Content lives in `src/content/`. Routes in `src
 
 All site content lives under `src/content/` and is validated by strict Zod schemas defined in `src/content.config.ts`.
 
-| Collection | Path | URL pattern |
-| --- | --- | --- |
-| `pages` | `src/content/pages/**/*.mdx` | `/`, `/about`, `/services/astro`, … |
-| `blog` | `src/content/blog/*.mdx` | `/blog/[slug]` |
-| `authors` | `src/content/authors/*.mdx` | `/authors/[slug]` |
+| Collection | Path                         | URL pattern                         |
+| ---------- | ---------------------------- | ----------------------------------- |
+| `pages`    | `src/content/pages/**/*.mdx` | `/`, `/about`, `/services/astro`, … |
+| `blog`     | `src/content/blog/*.mdx`     | `/blog/[slug]`                      |
+| `authors`  | `src/content/authors/*.mdx`  | `/authors/[slug]`                   |
 
 The dev server reflects new entries automatically. Drafts (`draft: true`) render in development but are excluded from production builds.
 
@@ -64,11 +64,11 @@ Every page gets full meta tags, an auto-generated Open Graph image, JSON-LD stru
 
 ### The contract per page
 
-| Field | Required | Used in |
-| :--- | :--- | :--- |
-| `title` | yes | `<title>`, og:title, OG image text |
-| `description` | yes (80–220 chars) | On-page lede, `<meta name="description">`, og:description |
-| `metaDescription` | optional override | Wins over `description` for meta tags only — use when the on-page intro doesn't make a great SERP snippet |
+| Field             | Required           | Used in                                                                                                   |
+| :---------------- | :----------------- | :-------------------------------------------------------------------------------------------------------- |
+| `title`           | yes                | `<title>`, og:title, OG image text                                                                        |
+| `description`     | yes (80–220 chars) | On-page lede, `<meta name="description">`, og:description                                                 |
+| `metaDescription` | optional override  | Wins over `description` for meta tags only — use when the on-page intro doesn't make a great SERP snippet |
 
 Length rules are enforced by Zod in `src/content.config.ts`. A description under 80 chars or over 220 fails the build with a clear message. Aim for 120–160; that's the sweet spot Google won't truncate or rewrite.
 
@@ -110,24 +110,24 @@ The black header strip with `HOTROD` wordmark, the `<CheckerboardDivider />` und
 
 All commands run from the project root.
 
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `bun install`     | Install dependencies                         |
-| `bun run dev`     | Start the local dev server at `localhost:4321` |
-| `bun run build`   | Build the production site to `./dist/`       |
-| `bun run preview` | Preview the production build locally         |
-| `bun run check`   | Type check, lint (oxlint) and format check (oxfmt) |
-| `bun run lint`    | Lint with oxlint                             |
-| `bun run format`  | Format every file with oxfmt                 |
+| Command             | Action                                                    |
+| :------------------ | :-------------------------------------------------------- |
+| `bun install`       | Install dependencies                                      |
+| `bun run dev`       | Start the local dev server at `localhost:4321`            |
+| `bun run build`     | Build the production site to `./dist/`                    |
+| `bun run preview`   | Preview the production build locally                      |
+| `bun run check`     | Type check, lint (oxlint) and format check (oxfmt)        |
+| `bun run lint`      | Lint with oxlint                                          |
+| `bun run format`    | Format every file with oxfmt                              |
 | `bun run astro ...` | Run Astro CLI commands (`astro add`, `astro check`, etc.) |
 
 ## Deploying
 
 Hotrod deploys to Vercel. The production site is at [hotrod.robotostudio.com](https://hotrod.robotostudio.com).
 
-| Branch | Result |
-| :--- | :--- |
-| `main` | Production deploy at `hotrod.robotostudio.com` |
+| Branch           | Result                                                        |
+| :--------------- | :------------------------------------------------------------ |
+| `main`           | Production deploy at `hotrod.robotostudio.com`                |
 | Any other branch | Preview deploy at `hotrod-git-<branch>-roboto-pro.vercel.app` |
 
 Pushes are auto-deployed via Vercel's GitHub integration. There is no separate CI step to configure.

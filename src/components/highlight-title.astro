@@ -5,18 +5,19 @@ type Props = {
 
 const { text } = Astro.props;
 
-const segments = text.split('==');
+const segments = text.split("==");
 // even-index segments are plain text; odd-index segments are highlights.
 ---
+
 {segments.map((segment, i) =>
-  i % 2 === 0
-    ? <Fragment set:text={segment} />
-    : (
-      <>
-        <br />
-        <mark class="inline-block bg-foreground text-background px-4 py-2 mt-2">
-          {segment}
-        </mark>
-      </>
-    )
+  i % 2 === 0 ? (
+    <Fragment set:text={segment} />
+  ) : (
+    <>
+      <br />
+      <mark class="mt-2 inline-block bg-foreground px-4 py-2 text-background">
+        {segment}
+      </mark>
+    </>
+  ),
 )}

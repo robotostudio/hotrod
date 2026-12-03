@@ -1,5 +1,5 @@
 ---
-import { Icon } from 'astro-icon/components';
+import { Icon } from "astro-icon/components";
 
 type Props = {
   name: string;
@@ -8,4 +8,5 @@ type Props = {
 
 const { name, class: className } = Astro.props;
 ---
+
 <Icon name={`lucide:${name}`} class={className} />

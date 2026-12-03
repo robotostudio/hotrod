@@ -1,5 +1,5 @@
 ---
-import BaseLayout from './base-layout.astro';
+import BaseLayout from "./base-layout.astro";
 
 type Props = {
   title: string;
@@ -9,7 +9,8 @@ type Props = {
   updatedAt?: Date;
 };
 
-const { title, description, metaDescription, publishedAt, updatedAt } = Astro.props;
+const { title, description, metaDescription, publishedAt, updatedAt } =
+  Astro.props;
 ---
 
 <BaseLayout
@@ -19,7 +20,7 @@ const { title, description, metaDescription, publishedAt, updatedAt } = Astro.pr
   publishedAt={publishedAt}
   updatedAt={updatedAt}
 >
-  <article class="prose mx-auto max-w-3xl px-6 py-12">
+  <article class="mx-auto prose max-w-3xl px-6 py-12">
     <h1>{title}</h1>
     <slot />
   </article>

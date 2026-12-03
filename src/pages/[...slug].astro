@@ -1,47 +1,49 @@
 ---
-import BaseLayout from '../layouts/base-layout.astro';
-import PageLayout from '../layouts/page-layout.astro';
-import { blockComponents } from '../blocks/registry';
-import { getPublishedPages } from '../lib/content';
-import { render } from 'astro:content';
+import { render } from "astro:content";
+
+import { blockComponents } from "../blocks/registry";
+import BaseLayout from "../layouts/base-layout.astro";
+import PageLayout from "../layouts/page-layout.astro";
+import { getPublishedPages } from "../lib/content";
 
 export async function getStaticPaths() {
   const pages = await getPublishedPages();
   return pages.map((entry) => ({
-    params: { slug: entry.id === 'index' ? undefined : entry.id },
+    params: { slug: entry.id === "index" ? undefined : entry.id },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
-const { title, description, metaDescription, publishedAt, updatedAt, blocks } = entry.data;
+const { title, description, metaDescription, publishedAt, updatedAt, blocks } =
+  entry.data;
 const { Content } = await render(entry);
 ---
 
-{
-  blocks ? (
-    <BaseLayout
-      title={title}
-      description={description}
-      metaDescription={metaDescription}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      {blocks.map((block) => {
-        // see ROB-1993: registry lookup is total (satisfies clause).
-        const Component = blockComponents[block.type] as (_props: typeof block) => unknown;
-        return <Component {...block} />;
-      })}
-    </BaseLayout>
-  ) : (
-    <PageLayout
-      title={title}
-      description={description}
-      metaDescription={metaDescription}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      <Content />
-    </PageLayout>
-  )
-}
+{blocks ? (
+  <BaseLayout
+    title={title}
+    description={description}
+    metaDescription={metaDescription}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    {blocks.map((block) => {
+      // see ROB-1993: registry lookup is total (satisfies clause).
+      const Component = blockComponents[block.type] as (
+        _props: typeof block,
+      ) => unknown;
+      return <Component {...block} />;
+    })}
+  </BaseLayout>
+) : (
+  <PageLayout
+    title={title}
+    description={description}
+    metaDescription={metaDescription}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <Content />
+  </PageLayout>
+)}

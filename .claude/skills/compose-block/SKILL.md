@@ -29,20 +29,25 @@ the block's `type`.
 **`schema.ts`** exports `<camelName>Schema`:
 
 ```ts
-import { z } from 'astro:content';
-import { buttonSchema } from '../_shared/button-schema';
+import { z } from "astro:content";
+
+import { buttonSchema } from "../_shared/button-schema";
 
 export const logoWallSchema = z
   .object({
-    type: z.literal('logo-wall'),
+    type: z.literal("logo-wall"),
     title: z
-      .string({ message: '`logo-wall.title` is required.' })
-      .min(1, { message: '`logo-wall.title` must not be empty.' }),
+      .string({ message: "`logo-wall.title` is required." })
+      .min(1, { message: "`logo-wall.title` must not be empty." }),
     items: z
       .array(/* … */)
-      .min(4, { message: '`logo-wall.items` must contain at least four items.' })
-      .max(8, { message: '`logo-wall.items` can contain at most eight items.' }),
-    buttons: z.array(buttonSchema).max(1, { message: '…' }).optional(),
+      .min(4, {
+        message: "`logo-wall.items` must contain at least four items.",
+      })
+      .max(8, {
+        message: "`logo-wall.items` can contain at most eight items.",
+      }),
+    buttons: z.array(buttonSchema).max(1, { message: "…" }).optional(),
   })
   .strict();
 ```
@@ -64,14 +69,15 @@ export const logoWallSchema = z
 ```astro
 ---
 type Props = {
-  type: 'logo-wall';
+  type: "logo-wall";
   title: string;
-  items: { /* … */ }[];
+  items: {/* … */}[];
 };
 
 const { title, items } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">…</div>
 </section>
 ```
@@ -90,14 +96,14 @@ other change.
 
 ## 3. Reuse before you write
 
-| Need | Use |
-|---|---|
-| Buttons | `_shared/button-schema.ts` + copy the hero's filled/outlined classes |
-| Image | `_shared/blob-image-schema.ts` + `<BlobImage image={…} sizes="…" />` |
-| Video | `_shared/mux-video-schema.ts` + `<MuxVideo video={…} />` |
-| Icon | `<Lucide name={…} class="w-12 h-12" />` (any Lucide name, open `z.string()`) |
-| Highlighted title words | `<HighlightTitle text={…} />` (`==word==` syntax) |
-| Divider for black blocks | `<CheckerboardDivider />` |
+| Need                     | Use                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| Buttons                  | `_shared/button-schema.ts` + copy the hero's filled/outlined classes         |
+| Image                    | `_shared/blob-image-schema.ts` + `<BlobImage image={…} sizes="…" />`         |
+| Video                    | `_shared/mux-video-schema.ts` + `<MuxVideo video={…} />`                     |
+| Icon                     | `<Lucide name={…} class="w-12 h-12" />` (any Lucide name, open `z.string()`) |
+| Highlighted title words  | `<HighlightTitle text={…} />` (`==word==` syntax)                            |
+| Divider for black blocks | `<CheckerboardDivider />`                                                    |
 
 Components live in `src/components/`. A shared field shape used by a second
 block moves into `src/blocks/_shared/`.
@@ -108,6 +114,7 @@ Taken from the eight existing blocks. Copy the closest one rather than
 starting blank.
 
 **Surfaces.** Two only:
+
 - Yellow: `bg-background text-foreground`. Renders no divider.
 - Black: `bg-foreground text-background`. Renders `<CheckerboardDivider />`
   directly above and below its `<section>`.
@@ -124,6 +131,7 @@ their `-foreground` pairs. Never a hex code, never a palette class
 `bg-foreground/60`). There is no dark mode.
 
 **Type.** Geist, heavy:
+
 - Section title `h2`: `text-5xl md:text-6xl font-black` (centred, `mb-16`
   above a grid); `text-4xl md:text-5xl font-black` when it sits beside or
   above media (`image-feature`, `video-feature`).

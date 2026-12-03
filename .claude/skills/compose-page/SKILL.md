@@ -13,11 +13,11 @@ fix the content, and never loosen a schema to make content pass.
 
 ## 1. Find the file
 
-| Content | Path | URL |
-|---|---|---|
-| Pages | `src/content/pages/**/*.mdx` | path = URL: `index.mdx` → `/`, `about.mdx` → `/about`, `services/astro.mdx` → `/services/astro` |
-| Blog posts | `src/content/blog/*.mdx` | `/blog/<filename>` |
-| Authors | `src/content/authors/*.mdx` | `/authors/<filename>` |
+| Content    | Path                         | URL                                                                                             |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Pages      | `src/content/pages/**/*.mdx` | path = URL: `index.mdx` → `/`, `about.mdx` → `/about`, `services/astro.mdx` → `/services/astro` |
+| Blog posts | `src/content/blog/*.mdx`     | `/blog/<filename>`                                                                              |
+| Authors    | `src/content/authors/*.mdx`  | `/authors/<filename>`                                                                           |
 
 - A new page is a new file. Filenames are kebab-case.
 - A page's first path segment cannot be `blog` or `authors`; `src/lib/content.ts`
@@ -44,10 +44,10 @@ a misspelled or unknown key fails the build.
 
 ```yaml
 ---
-title: "Astro websites"            # required
-description: "…"                   # required, 80–220 chars, aim for 120–160
-publishedAt: 2026-05-12            # required, ISO date
-draft: true                        # new pages start true
+title: "Astro websites" # required
+description: "…" # required, 80–220 chars, aim for 120–160
+publishedAt: 2026-05-12 # required, ISO date
+draft: true # new pages start true
 ---
 ```
 
@@ -71,16 +71,16 @@ The schema in `src/blocks/<type>/schema.ts` is the source of truth. Read it
 before using a block. This table is a map, and the schema wins if they
 disagree.
 
-| `type` | Use it for | Fields (`?` = optional) | Counts |
-|---|---|---|---|
-| `hero` | Page opener, yellow | `title`, `text`, `buttons` | 1–3 buttons |
-| `figures` | Row of big numbers, black | `items: [{value, label}]` | 2–6 items |
-| `card-grid` | Icon cards with a title, yellow | `title`, `items: [{icon, title, description}]` | 2–4 items |
-| `feature-strip` | Short benefits on black | `title`, `items: [{icon, title, description}]` | 3–6 items |
-| `image-feature` | Image beside copy and stats | `heading`, `body`, `image`, `badge`, `stats: [{value, label}]` | 1–4 stats |
-| `video-feature` | Mux video with badges and tiles, black | `heading`, `body`, `video`, `badges: [{value, label}]`, `tiles: [{icon, label}]` | 0–2 badges, 2–4 tiles |
-| `pricing` | Plan cards | `title`, `plans: [{name, price, unit, features[], featured?, cta: {label, href}}]` | 2–4 plans |
-| `cta-banner` | Closing call to action, black | `title`, `text`, `buttons` | 1–2 buttons |
+| `type`          | Use it for                             | Fields (`?` = optional)                                                            | Counts                |
+| --------------- | -------------------------------------- | ---------------------------------------------------------------------------------- | --------------------- |
+| `hero`          | Page opener, yellow                    | `title`, `text`, `buttons`                                                         | 1–3 buttons           |
+| `figures`       | Row of big numbers, black              | `items: [{value, label}]`                                                          | 2–6 items             |
+| `card-grid`     | Icon cards with a title, yellow        | `title`, `items: [{icon, title, description}]`                                     | 2–4 items             |
+| `feature-strip` | Short benefits on black                | `title`, `items: [{icon, title, description}]`                                     | 3–6 items             |
+| `image-feature` | Image beside copy and stats            | `heading`, `body`, `image`, `badge`, `stats: [{value, label}]`                     | 1–4 stats             |
+| `video-feature` | Mux video with badges and tiles, black | `heading`, `body`, `video`, `badges: [{value, label}]`, `tiles: [{icon, label}]`   | 0–2 badges, 2–4 tiles |
+| `pricing`       | Plan cards                             | `title`, `plans: [{name, price, unit, features[], featured?, cta: {label, href}}]` | 2–4 plans             |
+| `cta-banner`    | Closing call to action, black          | `title`, `text`, `buttons`                                                         | 1–2 buttons           |
 
 `src/content/pages/index.mdx` uses all eight with real copy. Copy from it.
 

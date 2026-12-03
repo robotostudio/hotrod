@@ -88,16 +88,16 @@ Each block ticket (ROB-1983 – ROB-1988) replaces both halves of one folder.
 `src/blocks/registry.ts` is the single site of truth:
 
 ```ts
-import { heroSchema } from './hero/schema';
-import HeroComponent from './hero/index.astro';
+import HeroComponent from "./hero/index.astro";
+import { heroSchema } from "./hero/schema";
 // ...
 export const blockSchemas = {
   hero: heroSchema,
   figures: figuresSchema,
-  'card-grid': cardGridSchema,
-  'feature-strip': featureStripSchema,
+  "card-grid": cardGridSchema,
+  "feature-strip": featureStripSchema,
   pricing: pricingSchema,
-  'cta-banner': ctaBannerSchema,
+  "cta-banner": ctaBannerSchema,
 } as const;
 
 export const blockComponents = {
@@ -116,12 +116,13 @@ the two maps in lockstep.
 imports:
 
 ```ts
-import { z } from 'astro:content';
-import { blockSchemas } from './registry';
+import { z } from "astro:content";
+
+import { blockSchemas } from "./registry";
 
 export function buildBlocksField() {
   const schemas = Object.values(blockSchemas);
-  return z.array(z.discriminatedUnion('type', schemas)).optional();
+  return z.array(z.discriminatedUnion("type", schemas)).optional();
 }
 ```
 
@@ -129,15 +130,19 @@ export function buildBlocksField() {
 
 ```ts
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/pages' }),
-  schema: z.object({
-    title: requiredString('title'),
-    description: requiredString('description'),
-    publishedAt: z.coerce.date({ message: dateMessage('publishedAt') }),
-    updatedAt: z.coerce.date({ message: dateMessage('updatedAt') }).optional(),
-    draft: z.boolean().default(false),
-    blocks: buildBlocksField(),
-  }).strict(),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/pages" }),
+  schema: z
+    .object({
+      title: requiredString("title"),
+      description: requiredString("description"),
+      publishedAt: z.coerce.date({ message: dateMessage("publishedAt") }),
+      updatedAt: z.coerce
+        .date({ message: dateMessage("updatedAt") })
+        .optional(),
+      draft: z.boolean().default(false),
+      blocks: buildBlocksField(),
+    })
+    .strict(),
 });
 ```
 
@@ -152,6 +157,7 @@ bodies); no schema change is needed to express this.
 ---
 // no props beyond children
 ---
+
 <div class="flex flex-col">
   <slot />
 </div>
@@ -170,17 +176,17 @@ inter-block spacing is `<PageSections>`'s job.
 
 ```astro
 ---
-import BaseLayout from '../layouts/base-layout.astro';
-import PageLayout from '../layouts/page-layout.astro';
-import PageSections from '../components/page-sections.astro';
-import { blockComponents } from '../blocks/registry';
-import { getPublishedPages } from '../lib/content';
-import { render } from 'astro:content';
+import BaseLayout from "../layouts/base-layout.astro";
+import PageLayout from "../layouts/page-layout.astro";
+import PageSections from "../components/page-sections.astro";
+import { blockComponents } from "../blocks/registry";
+import { getPublishedPages } from "../lib/content";
+import { render } from "astro:content";
 
 export async function getStaticPaths() {
   const pages = await getPublishedPages();
   return pages.map((entry) => ({
-    params: { slug: entry.id === 'index' ? undefined : entry.id },
+    params: { slug: entry.id === "index" ? undefined : entry.id },
     props: { entry },
   }));
 }
@@ -190,25 +196,30 @@ const { title, description, publishedAt, updatedAt, blocks } = entry.data;
 const { Content } = await render(entry);
 ---
 
-{blocks
-  ? (
-    <BaseLayout title={title} description={description}
-                publishedAt={publishedAt} updatedAt={updatedAt}>
-      <PageSections>
-        {blocks.map((block) => {
-          const Component = blockComponents[block.type];
-          return <Component {...block} />;
-        })}
-      </PageSections>
-    </BaseLayout>
-  )
-  : (
-    <PageLayout title={title} description={description}
-                publishedAt={publishedAt} updatedAt={updatedAt}>
-      <Content />
-    </PageLayout>
-  )
-}
+{blocks ? (
+  <BaseLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <PageSections>
+      {blocks.map((block) => {
+        const Component = blockComponents[block.type];
+        return <Component {...block} />;
+      })}
+    </PageSections>
+  </BaseLayout>
+) : (
+  <PageLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <Content />
+  </PageLayout>
+)}
 ```
 
 The `blockComponents[block.type]` lookup is total — both maps come from
@@ -225,11 +236,13 @@ Each block schema names its fields using the existing `requiredString()` /
 `dateMessage()` style:
 
 ```ts
-export const heroSchema = z.object({
-  type: z.literal('hero'),
-  // (props arrive in later tickets, e.g.:)
-  // title: z.string({ message: '`hero.title` is required.' }).min(1),
-}).strict();
+export const heroSchema = z
+  .object({
+    type: z.literal("hero"),
+    // (props arrive in later tickets, e.g.:)
+    // title: z.string({ message: '`hero.title` is required.' }).min(1),
+  })
+  .strict();
 ```
 
 Astro's collection loader prepends the offending entry's slug (e.g.

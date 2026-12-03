@@ -1,9 +1,10 @@
 ---
-import '../styles/global.css';
-import { Font } from 'astro:assets';
-import CheckerboardDivider from '../components/checkerboard-divider.astro';
-import SiteNav from '../components/site-nav.astro';
-import SiteFooter from '../components/site-footer.astro';
+import "../styles/global.css";
+import { Font } from "astro:assets";
+
+import CheckerboardDivider from "../components/checkerboard-divider.astro";
+import SiteFooter from "../components/site-footer.astro";
+import SiteNav from "../components/site-nav.astro";
 
 type AuthorMeta = { name: string; url?: string };
 
@@ -12,7 +13,7 @@ type Props = {
   description: string;
   /** Optional override for `<meta name="description">` and og:description. Falls back to `description`. */
   metaDescription?: string;
-  type?: 'website' | 'article';
+  type?: "website" | "article";
   publishedAt?: Date;
   updatedAt?: Date;
   author?: AuthorMeta;
@@ -23,15 +24,15 @@ type Props = {
   jsonLd?: unknown;
 };
 
-const SITE_NAME = 'Hotrod';
-const ORG_NAME = 'Roboto Studio';
-const ORG_URL = 'https://robotostudio.com';
+const SITE_NAME = "Hotrod";
+const ORG_NAME = "Roboto Studio";
+const ORG_URL = "https://robotostudio.com";
 
 const {
   title,
   description,
   metaDescription,
-  type = 'website',
+  type = "website",
   publishedAt,
   updatedAt,
   author,
@@ -40,27 +41,31 @@ const {
   jsonLd,
 } = Astro.props;
 
-const pathname = Astro.url.pathname.replace(/\/$/, '');
-const isHome = pathname === '';
-const ogSlug = isHome ? 'index' : pathname.replace(/^\//, '');
+const pathname = Astro.url.pathname.replace(/\/$/, "");
+const isHome = pathname === "";
+const ogSlug = isHome ? "index" : pathname.replace(/^\//, "");
 const baseUrl = Astro.site ?? Astro.url;
-const ogImageUrl = ogImageOverride ?? new URL(`/og/${ogSlug}.png`, baseUrl).toString();
-const canonicalUrl = new URL(pathname === '' ? '/' : `${pathname}/`, baseUrl).toString();
+const ogImageUrl =
+  ogImageOverride ?? new URL(`/og/${ogSlug}.png`, baseUrl).toString();
+const canonicalUrl = new URL(
+  pathname === "" ? "/" : `${pathname}/`,
+  baseUrl,
+).toString();
 const fullTitle = isHome ? title : `${title} | ${SITE_NAME}`;
 const ogImageAlt = isHome ? title : `${title} — ${SITE_NAME}`;
 const seoDescription = metaDescription ?? description;
-const rssUrl = new URL('/rss.xml', baseUrl).toString();
+const rssUrl = new URL("/rss.xml", baseUrl).toString();
 
 function buildDefaultJsonLd(): unknown {
   const publisher = {
-    '@type': 'Organization',
+    "@type": "Organization",
     name: ORG_NAME,
     url: ORG_URL,
   };
-  if (type === 'article') {
+  if (type === "article") {
     return {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
+      "@context": "https://schema.org",
+      "@type": "Article",
       headline: title,
       description: seoDescription,
       image: ogImageUrl,
@@ -70,7 +75,7 @@ function buildDefaultJsonLd(): unknown {
       ...(author
         ? {
             author: {
-              '@type': 'Person',
+              "@type": "Person",
               name: author.name,
               ...(author.url ? { url: author.url } : {}),
             },
@@ -82,26 +87,26 @@ function buildDefaultJsonLd(): unknown {
   if (isHome) {
     return [
       {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
+        "@context": "https://schema.org",
+        "@type": "WebSite",
         name: SITE_NAME,
         url: baseUrl.toString(),
         description: seoDescription,
       },
       {
-        '@context': 'https://schema.org',
+        "@context": "https://schema.org",
         ...publisher,
       },
     ];
   }
   return {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
+    "@context": "https://schema.org",
+    "@type": "WebPage",
     name: title,
     description: seoDescription,
     url: canonicalUrl,
     isPartOf: {
-      '@type': 'WebSite',
+      "@type": "WebSite",
       name: SITE_NAME,
       url: baseUrl.toString(),
     },
@@ -127,7 +132,12 @@ const resolvedJsonLd = jsonLd ?? buildDefaultJsonLd();
     <meta name="description" content={seoDescription} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title="Hotrod blog" href={rssUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Hotrod blog"
+      href={rssUrl}
+    />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={seoDescription} />
@@ -143,21 +153,32 @@ const resolvedJsonLd = jsonLd ?? buildDefaultJsonLd();
     <meta name="twitter:description" content={seoDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    {type === 'article' && publishedAt && (
-      <meta property="article:published_time" content={publishedAt.toISOString()} />
+    {type === "article" && publishedAt && (
+      <meta
+        property="article:published_time"
+        content={publishedAt.toISOString()}
+      />
     )}
-    {type === 'article' && updatedAt && (
-      <meta property="article:modified_time" content={updatedAt.toISOString()} />
+    {type === "article" && updatedAt && (
+      <meta
+        property="article:modified_time"
+        content={updatedAt.toISOString()}
+      />
     )}
-    {type === 'article' && author && (
+    {type === "article" && author && (
       <meta name="author" content={author.name} />
     )}
     {markdownHref && (
       <link rel="alternate" type="text/markdown" href={markdownHref} />
     )}
-    <script type="application/ld+json" set:html={JSON.stringify(resolvedJsonLd)} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(resolvedJsonLd)}
+    />
   </head>
-  <body class="min-h-screen bg-background text-foreground font-sans antialiased">
+  <body
+    class="min-h-screen bg-background font-sans text-foreground antialiased"
+  >
     <SiteNav />
 
     <CheckerboardDivider />

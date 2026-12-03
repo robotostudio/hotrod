@@ -18,12 +18,12 @@ The implementation must produce loud, human-readable build errors when content f
 
 ## Stack additions
 
-| Package | Why |
-| --- | --- |
-| `@astrojs/mdx` | MDX support — `.mdx` rendering for layouts/content. |
-| `tailwindcss` | Styling. v4, used via the Vite plugin. |
-| `@tailwindcss/vite` | Tailwind v4's Vite integration (the legacy `@astrojs/tailwind` integration is deprecated). |
-| `@tailwindcss/typography` | `prose` classes for MDX content. |
+| Package                   | Why                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `@astrojs/mdx`            | MDX support — `.mdx` rendering for layouts/content.                                        |
+| `tailwindcss`             | Styling. v4, used via the Vite plugin.                                                     |
+| `@tailwindcss/vite`       | Tailwind v4's Vite integration (the legacy `@astrojs/tailwind` integration is deprecated). |
+| `@tailwindcss/typography` | `prose` classes for MDX content.                                                           |
 
 No `tailwind.config.js`. Tailwind v4 uses CSS-first config; a theme will be added later via `@theme` in `global.css` without touching component code.
 

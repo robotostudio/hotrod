@@ -3,17 +3,17 @@
 
 :root {
   /* Palette — yellow-cab brand */
-  --background: #FFD700;
+  --background: #ffd700;
   --foreground: #000000;
-  --card: #FFEB3B;
+  --card: #ffeb3b;
   --card-foreground: #000000;
   --primary: #000000;
-  --primary-foreground: #FFD700;
-  --secondary: #FFC107;
+  --primary-foreground: #ffd700;
+  --secondary: #ffc107;
   --secondary-foreground: #000000;
-  --muted: #F5D000;
+  --muted: #f5d000;
   --muted-foreground: #333333;
-  --accent: #FFEB3B;
+  --accent: #ffeb3b;
   --accent-foreground: #000000;
   --border: #000000;
 
@@ -47,7 +47,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 }
 
@@ -104,5 +104,9 @@ mux-player {
   --media-accent-color: var(--background);
   --media-range-thumb-background: var(--background);
   --media-range-bar-color: var(--background);
-  --media-control-hover-background: color-mix(in oklab, var(--background) 20%, transparent);
+  --media-control-hover-background: color-mix(
+    in oklab,
+    var(--background) 20%,
+    transparent
+  );
 }

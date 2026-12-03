@@ -1,31 +1,33 @@
 ---
 const links = [
-  { label: 'Privacy', href: '/legal/privacy' },
-  { label: 'Terms', href: '/legal/terms' },
-  { label: 'Support', href: '/support' },
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Support", href: "/support" },
 ];
 ---
-<footer class="bg-background text-foreground py-12 px-6">
+
+<footer class="bg-background px-6 py-12 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
       <a href="/" class="text-2xl font-black tracking-tight">HOTROD</a>
       <ul class="flex items-center gap-8 font-bold">
-        {links.map((link) => (
-          <li>
-            <a href={link.href} class="hover:underline underline-offset-4">{link.label}</a>
-          </li>
-        ))}
+        {links.map((link) => <li>
+          <a href={link.href} class="underline-offset-4 hover:underline"
+            >{link.label}</a
+          >
+        </li>)}
       </ul>
     </div>
-    <p class="mt-8 pt-8 border-t-4 border-foreground text-center font-semibold">
+    <p class="mt-8 border-t-4 border-foreground pt-8 text-center font-semibold">
       Hotrod is built by
-      {' '}
+      {" "}
       <a
         href="https://robotostudio.com"
         target="_blank"
         rel="noopener"
         class="underline underline-offset-4 hover:no-underline"
-      >Roboto Studio</a>.
+        >Roboto Studio</a
+      >.
     </p>
   </div>
 </footer>

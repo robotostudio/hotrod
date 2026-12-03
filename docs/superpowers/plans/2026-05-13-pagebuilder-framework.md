@@ -31,6 +31,7 @@
 ## Task 1: Create the six block stubs
 
 **Files (all create):**
+
 - `src/blocks/hero/schema.ts`
 - `src/blocks/hero/index.astro`
 - `src/blocks/figures/schema.ts`
@@ -49,11 +50,11 @@ Each block ships with a minimal schema (just the `type` literal) and a placehold
 - [ ] **Step 1: Create `src/blocks/hero/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const heroSchema = z
   .object({
-    type: z.literal('hero'),
+    type: z.literal("hero"),
   })
   .strict();
 
@@ -64,11 +65,15 @@ export type HeroBlock = z.infer<typeof heroSchema>;
 
 ```astro
 ---
-import type { HeroBlock } from './schema';
+import type { HeroBlock } from "./schema";
 
 type Props = HeroBlock;
 ---
-<section data-block-stub="hero" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="hero"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   hero (placeholder)
 </section>
 ```
@@ -78,11 +83,11 @@ type Props = HeroBlock;
 Create `src/blocks/figures/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const figuresSchema = z
   .object({
-    type: z.literal('figures'),
+    type: z.literal("figures"),
   })
   .strict();
 
@@ -93,11 +98,15 @@ Create `src/blocks/figures/index.astro`:
 
 ```astro
 ---
-import type { FiguresBlock } from './schema';
+import type { FiguresBlock } from "./schema";
 
 type Props = FiguresBlock;
 ---
-<section data-block-stub="figures" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="figures"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   figures (placeholder)
 </section>
 ```
@@ -107,11 +116,11 @@ type Props = FiguresBlock;
 Create `src/blocks/card-grid/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const cardGridSchema = z
   .object({
-    type: z.literal('card-grid'),
+    type: z.literal("card-grid"),
   })
   .strict();
 
@@ -122,11 +131,15 @@ Create `src/blocks/card-grid/index.astro`:
 
 ```astro
 ---
-import type { CardGridBlock } from './schema';
+import type { CardGridBlock } from "./schema";
 
 type Props = CardGridBlock;
 ---
-<section data-block-stub="card-grid" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="card-grid"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   card-grid (placeholder)
 </section>
 ```
@@ -136,11 +149,11 @@ type Props = CardGridBlock;
 Create `src/blocks/feature-strip/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const featureStripSchema = z
   .object({
-    type: z.literal('feature-strip'),
+    type: z.literal("feature-strip"),
   })
   .strict();
 
@@ -151,11 +164,15 @@ Create `src/blocks/feature-strip/index.astro`:
 
 ```astro
 ---
-import type { FeatureStripBlock } from './schema';
+import type { FeatureStripBlock } from "./schema";
 
 type Props = FeatureStripBlock;
 ---
-<section data-block-stub="feature-strip" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="feature-strip"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   feature-strip (placeholder)
 </section>
 ```
@@ -165,11 +182,11 @@ type Props = FeatureStripBlock;
 Create `src/blocks/pricing/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const pricingSchema = z
   .object({
-    type: z.literal('pricing'),
+    type: z.literal("pricing"),
   })
   .strict();
 
@@ -180,11 +197,15 @@ Create `src/blocks/pricing/index.astro`:
 
 ```astro
 ---
-import type { PricingBlock } from './schema';
+import type { PricingBlock } from "./schema";
 
 type Props = PricingBlock;
 ---
-<section data-block-stub="pricing" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="pricing"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   pricing (placeholder)
 </section>
 ```
@@ -194,11 +215,11 @@ type Props = PricingBlock;
 Create `src/blocks/cta-banner/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const ctaBannerSchema = z
   .object({
-    type: z.literal('cta-banner'),
+    type: z.literal("cta-banner"),
   })
   .strict();
 
@@ -209,11 +230,15 @@ Create `src/blocks/cta-banner/index.astro`:
 
 ```astro
 ---
-import type { CtaBannerBlock } from './schema';
+import type { CtaBannerBlock } from "./schema";
 
 type Props = CtaBannerBlock;
 ---
-<section data-block-stub="cta-banner" class="border border-dashed border-foreground/30 px-6 py-8 text-sm">
+
+<section
+  data-block-stub="cta-banner"
+  class="border border-dashed border-foreground/30 px-6 py-8 text-sm"
+>
   cta-banner (placeholder)
 </section>
 ```
@@ -236,6 +261,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 2: Build the registry
 
 **Files:**
+
 - Create: `src/blocks/registry.ts`
 
 Single site of truth that the renderer and the schema-helper both consume.
@@ -243,35 +269,35 @@ Single site of truth that the renderer and the schema-helper both consume.
 - [ ] **Step 1: Create `src/blocks/registry.ts`**
 
 ```ts
-import { heroSchema } from './hero/schema';
-import HeroComponent from './hero/index.astro';
-import { figuresSchema } from './figures/schema';
-import FiguresComponent from './figures/index.astro';
-import { cardGridSchema } from './card-grid/schema';
-import CardGridComponent from './card-grid/index.astro';
-import { featureStripSchema } from './feature-strip/schema';
-import FeatureStripComponent from './feature-strip/index.astro';
-import { pricingSchema } from './pricing/schema';
-import PricingComponent from './pricing/index.astro';
-import { ctaBannerSchema } from './cta-banner/schema';
-import CtaBannerComponent from './cta-banner/index.astro';
+import CardGridComponent from "./card-grid/index.astro";
+import { cardGridSchema } from "./card-grid/schema";
+import CtaBannerComponent from "./cta-banner/index.astro";
+import { ctaBannerSchema } from "./cta-banner/schema";
+import FeatureStripComponent from "./feature-strip/index.astro";
+import { featureStripSchema } from "./feature-strip/schema";
+import FiguresComponent from "./figures/index.astro";
+import { figuresSchema } from "./figures/schema";
+import HeroComponent from "./hero/index.astro";
+import { heroSchema } from "./hero/schema";
+import PricingComponent from "./pricing/index.astro";
+import { pricingSchema } from "./pricing/schema";
 
 export const blockSchemas = {
   hero: heroSchema,
   figures: figuresSchema,
-  'card-grid': cardGridSchema,
-  'feature-strip': featureStripSchema,
+  "card-grid": cardGridSchema,
+  "feature-strip": featureStripSchema,
   pricing: pricingSchema,
-  'cta-banner': ctaBannerSchema,
+  "cta-banner": ctaBannerSchema,
 } as const;
 
 export const blockComponents = {
   hero: HeroComponent,
   figures: FiguresComponent,
-  'card-grid': CardGridComponent,
-  'feature-strip': FeatureStripComponent,
+  "card-grid": CardGridComponent,
+  "feature-strip": FeatureStripComponent,
   pricing: PricingComponent,
-  'cta-banner': CtaBannerComponent,
+  "cta-banner": CtaBannerComponent,
 } satisfies Record<keyof typeof blockSchemas, unknown>;
 
 export type BlockType = keyof typeof blockSchemas;
@@ -302,6 +328,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 3: Build `buildBlocksField()` helper
 
 **Files:**
+
 - Create: `src/blocks/build-blocks-field.ts`
 
 Returns the discriminated-union Zod schema that consuming collections drop into their schema object.
@@ -309,8 +336,9 @@ Returns the discriminated-union Zod schema that consuming collections drop into 
 - [ ] **Step 1: Create `src/blocks/build-blocks-field.ts`**
 
 ```ts
-import { z } from 'astro:content';
-import { blockSchemas } from './registry';
+import { z } from "astro:content";
+
+import { blockSchemas } from "./registry";
 
 const schemaList = Object.values(blockSchemas) as unknown as [
   (typeof blockSchemas)[keyof typeof blockSchemas],
@@ -318,7 +346,7 @@ const schemaList = Object.values(blockSchemas) as unknown as [
 ];
 
 export function buildBlocksField() {
-  return z.array(z.discriminatedUnion('type', schemaList)).optional();
+  return z.array(z.discriminatedUnion("type", schemaList)).optional();
 }
 ```
 
@@ -347,6 +375,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 4: Create `<PageSections>` wrapper
 
 **Files:**
+
 - Create: `src/components/page-sections.astro`
 
 Thin vertical-rhythm wrapper. No width, no padding, no per-block fullBleed flag — each block component handles its own width and background.
@@ -359,6 +388,7 @@ Thin vertical-rhythm wrapper. No width, no padding, no per-block fullBleed flag 
 // It only provides vertical rhythm; each block handles its own width
 // and background internally.
 ---
+
 <div class="flex flex-col">
   <slot />
 </div>
@@ -383,6 +413,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 5: Wire `blocks` field into the `pages` collection
 
 **Files:**
+
 - Modify: `src/content.config.ts` — add `blocks: buildBlocksField()` to the `pages` schema.
 
 - [ ] **Step 1: Edit `src/content.config.ts`**
@@ -390,20 +421,22 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 At the top of the file, add the import (below the existing imports):
 
 ```ts
-import { buildBlocksField } from './blocks/build-blocks-field';
+import { buildBlocksField } from "./blocks/build-blocks-field";
 ```
 
 Then add `blocks: buildBlocksField(),` to the `pages` schema, after the existing `draft` field:
 
 ```ts
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/pages' }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/pages" }),
   schema: z
     .object({
-      title: requiredString('title'),
-      description: requiredString('description'),
-      publishedAt: z.coerce.date({ message: dateMessage('publishedAt') }),
-      updatedAt: z.coerce.date({ message: dateMessage('updatedAt') }).optional(),
+      title: requiredString("title"),
+      description: requiredString("description"),
+      publishedAt: z.coerce.date({ message: dateMessage("publishedAt") }),
+      updatedAt: z.coerce
+        .date({ message: dateMessage("updatedAt") })
+        .optional(),
       draft: z.boolean().default(false),
       blocks: buildBlocksField(),
     })
@@ -440,6 +473,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 6: Branch the dispatch in `[...slug].astro`
 
 **Files:**
+
 - Modify: `src/pages/[...slug].astro` — replace the whole file.
 
 When `blocks` is set, render `<BaseLayout>` + `<PageSections>` + dispatched blocks. When `blocks` is absent, fall through to the existing `<PageLayout>` + MDX-body path.
@@ -448,17 +482,17 @@ When `blocks` is set, render `<BaseLayout>` + `<PageSections>` + dispatched bloc
 
 ```astro
 ---
-import BaseLayout from '../layouts/base-layout.astro';
-import PageLayout from '../layouts/page-layout.astro';
-import PageSections from '../components/page-sections.astro';
-import { blockComponents } from '../blocks/registry';
-import { getPublishedPages } from '../lib/content';
-import { render } from 'astro:content';
+import BaseLayout from "../layouts/base-layout.astro";
+import PageLayout from "../layouts/page-layout.astro";
+import PageSections from "../components/page-sections.astro";
+import { blockComponents } from "../blocks/registry";
+import { getPublishedPages } from "../lib/content";
+import { render } from "astro:content";
 
 export async function getStaticPaths() {
   const pages = await getPublishedPages();
   return pages.map((entry) => ({
-    params: { slug: entry.id === 'index' ? undefined : entry.id },
+    params: { slug: entry.id === "index" ? undefined : entry.id },
     props: { entry },
   }));
 }
@@ -468,35 +502,34 @@ const { title, description, publishedAt, updatedAt, blocks } = entry.data;
 const { Content } = await render(entry);
 ---
 
-{
-  blocks ? (
-    <BaseLayout
-      title={title}
-      description={description}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      <PageSections>
-        {blocks.map((block) => {
-          const Component = blockComponents[block.type];
-          return <Component {...block} />;
-        })}
-      </PageSections>
-    </BaseLayout>
-  ) : (
-    <PageLayout
-      title={title}
-      description={description}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      <Content />
-    </PageLayout>
-  )
-}
+{blocks ? (
+  <BaseLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <PageSections>
+      {blocks.map((block) => {
+        const Component = blockComponents[block.type];
+        return <Component {...block} />;
+      })}
+    </PageSections>
+  </BaseLayout>
+) : (
+  <PageLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <Content />
+  </PageLayout>
+)}
 ```
 
 Notes for the engineer:
+
 - `blockComponents[block.type]` is a total lookup — every literal in the union has a matching entry, enforced by the `satisfies` clause in `registry.ts`.
 - `{...block}` spreads the validated block as props. Each block's `Props = <Name>Block`, so TypeScript narrows correctly.
 - When `blocks` is set, **no auto-h1** is rendered. The hero block will own the visible H1 once its real markup ships.
@@ -532,6 +565,7 @@ Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
 ## Task 7: Smoke-test the blocks path with a temporary page
 
 **Files:**
+
 - Create (then delete): `src/content/pages/_blocks-smoke.mdx`
 
 Confirms the renderer dispatches every block. The page is not committed.
@@ -582,6 +616,7 @@ Do **not** commit the smoke page. It was scaffolding.
 ## Task 8: Negative-path verification (invalid block type)
 
 **Files:**
+
 - Create (then delete): `src/content/pages/_invalid-block.mdx`
 
 Confirm that an unknown block `type` fails the build with a clear, named error.
@@ -635,6 +670,7 @@ Expected: PASS. Routes generated for `/`, `/about`, `/services/astro`, `/blog`, 
 
 Run: `pnpm dev`
 Visit each of these and confirm they render unchanged from before this ticket:
+
 - `http://localhost:4321/`
 - `http://localhost:4321/about`
 - `http://localhost:4321/services/astro`

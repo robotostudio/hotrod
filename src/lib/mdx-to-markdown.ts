@@ -16,10 +16,10 @@
  */
 
 const POST_CTA_DEFAULTS = {
-  heading: 'LIKE WHAT YOU SEE?',
+  heading: "LIKE WHAT YOU SEE?",
   text: "The team that built Hotrod builds production sites for a living. Hand the brief over and skip the part where you fight the framework.",
-  buttonLabel: 'GET IN TOUCH',
-  href: '/contact',
+  buttonLabel: "GET IN TOUCH",
+  href: "/contact",
 } as const;
 
 const IMPORT_LINE = /^\s*import\s+[^\n]+?\n/gm;
@@ -31,7 +31,7 @@ function parseAttrs(raw: string): Record<string, string> {
   let match: RegExpExecArray | null;
   while ((match = ATTR.exec(raw)) !== null) {
     const [, key, dq, sq, btq, bdq] = match;
-    out[key] = dq ?? sq ?? btq ?? bdq ?? '';
+    out[key] = dq ?? sq ?? btq ?? bdq ?? "";
   }
   return out;
 }
@@ -41,13 +41,19 @@ function renderPostCTA(attrs: Record<string, string>): string {
   const text = attrs.text ?? POST_CTA_DEFAULTS.text;
   const label = attrs.buttonLabel ?? POST_CTA_DEFAULTS.buttonLabel;
   const href = attrs.href ?? POST_CTA_DEFAULTS.href;
-  return ['> **' + heading + '**', '>', '> ' + text, '>', `> → [${label}](${href})`].join('\n');
+  return [
+    "> **" + heading + "**",
+    ">",
+    "> " + text,
+    ">",
+    `> → [${label}](${href})`,
+  ].join("\n");
 }
 
 export function mdxToMarkdown(body: string): string {
-  const withoutImports = body.replace(IMPORT_LINE, '');
+  const withoutImports = body.replace(IMPORT_LINE, "");
   const withCTAs = withoutImports.replace(POST_CTA_TAG, (_, attrs: string) =>
     renderPostCTA(parseAttrs(attrs)),
   );
-  return withCTAs.replace(/^\s+/, '').replace(/\s+$/, '') + '\n';
+  return withCTAs.replace(/^\s+/, "").replace(/\s+$/, "") + "\n";
 }

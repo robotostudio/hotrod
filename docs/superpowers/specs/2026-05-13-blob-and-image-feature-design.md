@@ -34,6 +34,7 @@ astro.config.mjs                          — +integration, +image.remotePattern
 2. **Content load** — Zod's `blobImageSchema` validates `key` exists in the manifest at refinement time. Missing key → loud failure naming the offending file, the bad key, and up to three near-matches.
 
    Note: `@vercel/blob` v2's `list()` API doesn't return per-blob `contentType`. The integration infers contentType locally from the pathname extension and uses it only for the SVG-fallback branch in `probeDims`. `contentType` is **not** stored in the manifest — nothing downstream reads it.
+
 3. **Render** — `<BlobImage key={...} alt={...} />` reads the manifest entry, passes `url` / `width` / `height` to Astro's `<Image>`, which produces optimized output through Vercel's image service in production and Astro's Sharp pipeline in dev.
 
 ## 4. Shared blob-image schema
@@ -41,22 +42,25 @@ astro.config.mjs                          — +integration, +image.remotePattern
 File: `src/blocks/_shared/blob-image-schema.ts`. Strict object, both fields required, manifest-aware refinement on `key`.
 
 ```ts
-import { z } from 'astro:content';
-import { BLOB_MANIFEST } from '../../generated/blob-manifest';
+import { z } from "astro:content";
+
+import { BLOB_MANIFEST } from "../../generated/blob-manifest";
 
 const suggestNearby = (k: string): string => {
   const keys = Object.keys(BLOB_MANIFEST);
   const close = keys
-    .filter((candidate) => candidate.startsWith(k.split('/')[0] ?? ''))
+    .filter((candidate) => candidate.startsWith(k.split("/")[0] ?? ""))
     .slice(0, 3);
-  return close.length ? close.join(', ') : '(none — manifest is empty or no prefix matches)';
+  return close.length
+    ? close.join(", ")
+    : "(none — manifest is empty or no prefix matches)";
 };
 
 export const blobImageSchema = z
   .object({
     key: z
-      .string({ message: 'Image `key` is required.' })
-      .min(1, { message: 'Image `key` must not be empty.' })
+      .string({ message: "Image `key` is required." })
+      .min(1, { message: "Image `key` must not be empty." })
       .superRefine((k, ctx) => {
         if (!(k in BLOB_MANIFEST)) {
           ctx.addIssue({
@@ -69,8 +73,8 @@ export const blobImageSchema = z
         }
       }),
     alt: z
-      .string({ message: 'Image `alt` is required.' })
-      .min(1, { message: 'Image `alt` must not be empty.' }),
+      .string({ message: "Image `alt` is required." })
+      .min(1, { message: "Image `alt` must not be empty." }),
   })
   .strict();
 
@@ -83,6 +87,7 @@ export type BlobImage = {
 The `suggestNearby` helper is a tiny prefix-match. It's a hint, not a fuzzy search; the goal is "did you typo `pages/index/legacy.jpg` vs `pages/index/legacy-driver.jpg`."
 
 **Zod-4 syntax notes** (Astro 6 ships Zod 4, not 3):
+
 - `.refine(predicate, fnReturningParams)` is Zod 3 — doesn't compile here. Use `.superRefine((value, ctx) => ctx.addIssue({...}))` when the error message needs to reference the bad input.
 - `z` from `astro:content` is exported as a value, not a namespace, so `z.infer<typeof X>` doesn't resolve at type-check time. Hand-write the type alongside the schema.
 
@@ -92,8 +97,8 @@ File: `src/components/blob-image.astro`. Wraps Astro's `<Image>` from `astro:ass
 
 ```astro
 ---
-import { Image } from 'astro:assets';
-import { BLOB_MANIFEST } from '../generated/blob-manifest';
+import { Image } from "astro:assets";
+import { BLOB_MANIFEST } from "../generated/blob-manifest";
 
 interface Props {
   image: { key: string; alt: string };
@@ -106,7 +111,7 @@ const {
   image,
   class: className,
   priority = false,
-  sizes = '(min-width: 768px) 50vw, 100vw',
+  sizes = "(min-width: 768px) 50vw, 100vw",
 } = Astro.props;
 
 const entry = BLOB_MANIFEST[image.key];
@@ -117,6 +122,7 @@ if (!entry) {
   );
 }
 ---
+
 {entry.width && entry.height ? (
   <Image
     src={entry.url}
@@ -124,16 +130,16 @@ if (!entry) {
     width={entry.width}
     height={entry.height}
     sizes={sizes}
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority ? "eager" : "lazy"}
     decoding="async"
-    fetchpriority={priority ? 'high' : undefined}
+    fetchpriority={priority ? "high" : undefined}
     class={className}
   />
 ) : (
   <img
     src={entry.url}
     alt={image.alt}
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority ? "eager" : "lazy"}
     decoding="async"
     class={className}
   />
@@ -147,11 +153,12 @@ if (!entry) {
 File: `src/integrations/blob-manifest.ts`. Astro integration that runs at `astro:config:setup`, fetches the manifest, probes dimensions, writes the generated TS file.
 
 ```ts
-import type { AstroIntegration } from 'astro';
-import { list } from '@vercel/blob';
-import probe from 'probe-image-size';
-import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import { list } from "@vercel/blob";
+import type { AstroIntegration } from "astro";
+import probe from "probe-image-size";
 
 interface BlobEntry {
   url: string;
@@ -159,19 +166,26 @@ interface BlobEntry {
   height: number | null;
 }
 
-const GENERATED_PATH = 'src/generated/blob-manifest.ts';
+const GENERATED_PATH = "src/generated/blob-manifest.ts";
 
 function inferContentType(pathname: string): string {
-  const ext = pathname.split('.').pop()?.toLowerCase() ?? '';
+  const ext = pathname.split(".").pop()?.toLowerCase() ?? "";
   switch (ext) {
-    case 'svg': return 'image/svg+xml';
-    case 'jpg':
-    case 'jpeg': return 'image/jpeg';
-    case 'png': return 'image/png';
-    case 'webp': return 'image/webp';
-    case 'avif': return 'image/avif';
-    case 'gif': return 'image/gif';
-    default: return 'application/octet-stream';
+    case "svg":
+      return "image/svg+xml";
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "avif":
+      return "image/avif";
+    case "gif":
+      return "image/gif";
+    default:
+      return "application/octet-stream";
   }
 }
 
@@ -179,9 +193,9 @@ async function buildManifest(): Promise<Record<string, BlobEntry>> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     throw new Error(
-      'BLOB_READ_WRITE_TOKEN is not set. ' +
-        'Pull it with `vercel env pull .env.local` or add it to .env. ' +
-        'Without it the Blob manifest cannot be built.',
+      "BLOB_READ_WRITE_TOKEN is not set. " +
+        "Pull it with `vercel env pull .env.local` or add it to .env. " +
+        "Without it the Blob manifest cannot be built.",
     );
   }
   const { blobs } = await list({ token });
@@ -203,7 +217,7 @@ async function probeDims(url: string, key: string, contentType: string) {
     const result = await probe(url);
     return { width: result.width, height: result.height };
   } catch (err) {
-    if (contentType === 'image/svg+xml') {
+    if (contentType === "image/svg+xml") {
       console.warn(
         `[blob-manifest] SVG "${key}" has no intrinsic dimensions; ` +
           `it will render without width/height and rely on CSS sizing.`,
@@ -221,19 +235,21 @@ async function writeManifest(manifest: Record<string, BlobEntry>) {
 export const BLOB_MANIFEST = ${JSON.stringify(manifest, null, 2)} as const;
 export type BlobManifestKey = keyof typeof BLOB_MANIFEST;
 `;
-  await mkdir('src/generated', { recursive: true });
-  await writeFile(resolve(GENERATED_PATH), body, 'utf8');
+  await mkdir("src/generated", { recursive: true });
+  await writeFile(resolve(GENERATED_PATH), body, "utf8");
 }
 
 export function blobManifest(): AstroIntegration {
   return {
-    name: 'hotrod-blob-manifest',
+    name: "hotrod-blob-manifest",
     hooks: {
-      'astro:config:setup': async ({ logger }) => {
-        logger.info('Building Blob manifest...');
+      "astro:config:setup": async ({ logger }) => {
+        logger.info("Building Blob manifest...");
         const manifest = await buildManifest();
         await writeManifest(manifest);
-        logger.info(`Blob manifest written: ${Object.keys(manifest).length} entries.`);
+        logger.info(
+          `Blob manifest written: ${Object.keys(manifest).length} entries.`,
+        );
       },
     },
   };
@@ -255,37 +271,46 @@ export function blobManifest(): AstroIntegration {
 File: `src/blocks/image-feature/schema.ts`. Five required fields. Stats: min 1, max 4.
 
 ```ts
-import { z } from 'astro:content';
-import { blobImageSchema } from '../_shared/blob-image-schema';
+import { z } from "astro:content";
+
+import { blobImageSchema } from "../_shared/blob-image-schema";
 
 export const imageFeatureSchema = z
   .object({
-    type: z.literal('image-feature'),
+    type: z.literal("image-feature"),
     heading: z
-      .string({ message: '`image-feature.heading` is required.' })
-      .min(1, { message: '`image-feature.heading` must not be empty.' }),
+      .string({ message: "`image-feature.heading` is required." })
+      .min(1, { message: "`image-feature.heading` must not be empty." }),
     body: z
-      .string({ message: '`image-feature.body` is required.' })
-      .min(1, { message: '`image-feature.body` must not be empty.' }),
+      .string({ message: "`image-feature.body` is required." })
+      .min(1, { message: "`image-feature.body` must not be empty." }),
     image: blobImageSchema,
     badge: z
-      .string({ message: '`image-feature.badge` is required.' })
-      .min(1, { message: '`image-feature.badge` must not be empty.' }),
+      .string({ message: "`image-feature.badge` is required." })
+      .min(1, { message: "`image-feature.badge` must not be empty." }),
     stats: z
       .array(
         z
           .object({
             value: z
-              .string({ message: '`image-feature.stats[].value` is required.' })
-              .min(1, { message: '`image-feature.stats[].value` must not be empty.' }),
+              .string({ message: "`image-feature.stats[].value` is required." })
+              .min(1, {
+                message: "`image-feature.stats[].value` must not be empty.",
+              }),
             label: z
-              .string({ message: '`image-feature.stats[].label` is required.' })
-              .min(1, { message: '`image-feature.stats[].label` must not be empty.' }),
+              .string({ message: "`image-feature.stats[].label` is required." })
+              .min(1, {
+                message: "`image-feature.stats[].label` must not be empty.",
+              }),
           })
           .strict(),
       )
-      .min(1, { message: '`image-feature.stats` must contain at least one stat.' })
-      .max(4, { message: '`image-feature.stats` can contain at most four stats.' }),
+      .min(1, {
+        message: "`image-feature.stats` must contain at least one stat.",
+      })
+      .max(4, {
+        message: "`image-feature.stats` can contain at most four stats.",
+      }),
   })
   .strict();
 ```
@@ -296,10 +321,10 @@ File: `src/blocks/image-feature/index.astro`. Background-coloured (yellow per th
 
 ```astro
 ---
-import BlobImage from '../../components/blob-image.astro';
+import BlobImage from "../../components/blob-image.astro";
 
 type Props = {
-  type: 'image-feature';
+  type: "image-feature";
   heading: string;
   body: string;
   image: { key: string; alt: string };
@@ -309,26 +334,45 @@ type Props = {
 
 const { heading, body, image, badge, stats } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <div class="grid md:grid-cols-2 gap-0 items-stretch">
-      <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden border-4 border-foreground">
-        <BlobImage image={image} class="w-full h-full object-cover" sizes="(min-width: 768px) 50vw, 100vw" />
-        <div class="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent" aria-hidden="true" />
+    <div class="grid items-stretch gap-0 md:grid-cols-2">
+      <div
+        class="relative aspect-[4/3] overflow-hidden border-4 border-foreground md:aspect-auto"
+      >
+        <BlobImage
+          image={image}
+          class="h-full w-full object-cover"
+          sizes="(min-width: 768px) 50vw, 100vw"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent"
+          aria-hidden="true"
+        />
         <div class="absolute bottom-0 left-0 p-6">
-          <span class="bg-background text-foreground font-black text-sm px-3 py-1">{badge}</span>
+          <span
+            class="bg-background px-3 py-1 text-sm font-black text-foreground"
+            >{badge}</span
+          >
         </div>
       </div>
-      <div class="bg-foreground text-background p-8 md:p-12 flex flex-col justify-center border-4 border-foreground border-l-0">
-        <h2 class="text-4xl md:text-5xl font-black mb-6 leading-tight">{heading}</h2>
-        <p class="text-lg md:text-xl font-semibold mb-8 opacity-90 leading-relaxed">{body}</p>
+      <div
+        class="flex flex-col justify-center border-4 border-l-0 border-foreground bg-foreground p-8 text-background md:p-12"
+      >
+        <h2 class="mb-6 text-4xl leading-tight font-black md:text-5xl">
+          {heading}
+        </h2>
+        <p
+          class="mb-8 text-lg leading-relaxed font-semibold opacity-90 md:text-xl"
+        >
+          {body}
+        </p>
         <div class="flex flex-wrap gap-6">
-          {stats.map((stat) => (
-            <div>
-              <div class="text-3xl font-black">{stat.value}</div>
-              <div class="font-semibold opacity-80">{stat.label}</div>
-            </div>
-          ))}
+          {stats.map((stat) => <div>
+            <div class="text-3xl font-black">{stat.value}</div>
+            <div class="font-semibold opacity-80">{stat.label}</div>
+          </div>)}
         </div>
       </div>
     </div>
@@ -343,28 +387,28 @@ Notes: gradient overlay is decorative (`aria-hidden`). `border-l-0` butts the co
 File: `src/blocks/registry.ts`. Add the new entry alongside the existing six.
 
 ```ts
-import { imageFeatureSchema } from './image-feature/schema';
-import ImageFeatureComponent from './image-feature/index.astro';
+import ImageFeatureComponent from "./image-feature/index.astro";
+import { imageFeatureSchema } from "./image-feature/schema";
 // ...existing imports
 
 export const blockSchemas = {
   hero: heroSchema,
   figures: figuresSchema,
-  'card-grid': cardGridSchema,
-  'feature-strip': featureStripSchema,
+  "card-grid": cardGridSchema,
+  "feature-strip": featureStripSchema,
   pricing: pricingSchema,
-  'cta-banner': ctaBannerSchema,
-  'image-feature': imageFeatureSchema,
+  "cta-banner": ctaBannerSchema,
+  "image-feature": imageFeatureSchema,
 } as const;
 
 export const blockComponents = {
   hero: HeroComponent,
   figures: FiguresComponent,
-  'card-grid': CardGridComponent,
-  'feature-strip': FeatureStripComponent,
+  "card-grid": CardGridComponent,
+  "feature-strip": FeatureStripComponent,
   pricing: PricingComponent,
-  'cta-banner': CtaBannerComponent,
-  'image-feature': ImageFeatureComponent,
+  "cta-banner": CtaBannerComponent,
+  "image-feature": ImageFeatureComponent,
 } satisfies Record<keyof typeof blockSchemas, unknown>;
 ```
 
@@ -391,6 +435,7 @@ export const blockComponents = {
 **Already provisioned:** the `roboto-pro/hotrod` Vercel project has a Vercel Blob store. `BLOB_READ_WRITE_TOKEN` is set in Vercel project envs.
 
 **Per-dev-machine setup (one-time):**
+
 1. `vercel link` from `/Users/jono/dev/hotrod` to link to the existing `roboto-pro/hotrod` project.
 2. `vercel env pull .env.local` to fetch `BLOB_READ_WRITE_TOKEN` locally.
 
@@ -401,6 +446,7 @@ export const blockComponents = {
 Convention, not schema-enforced: `<collection>/<slug>/<descriptive-name>.<ext>`.
 
 Examples:
+
 - `pages/index/legacy-driver.jpg`
 - `pages/about/team-portrait.jpg`
 - `blog/welcome/cover.jpg`
@@ -413,7 +459,7 @@ The manifest validates the key exists, not that it follows the convention. READM
 **`astro.config.mjs`** — register the integration and whitelist the blob host for remote image optimization:
 
 ```js
-import { blobManifest } from './src/integrations/blob-manifest';
+import { blobManifest } from "./src/integrations/blob-manifest";
 
 export default defineConfig({
   // ...existing config
@@ -423,7 +469,7 @@ export default defineConfig({
   ],
   image: {
     remotePatterns: [
-      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
 });
@@ -437,16 +483,16 @@ export default defineConfig({
 
 All build- and dev-time failures loud, with actionable messages.
 
-| Trigger | Message | Surfaced via |
-|---|---|---|
-| Missing `BLOB_READ_WRITE_TOKEN` | "Pull it with `vercel env pull .env.local`..." | Integration throw at `astro:config:setup` |
-| Vercel Blob `list()` network failure | "Failed to fetch Blob manifest: ..." | Integration throw |
-| Probe failure on raster | "Failed to probe dimensions for `<key>`: ..." | Integration throw |
-| Probe returns no dims on SVG | Warning only; entry has `width: null, height: null` | Console |
-| MDX references missing key | "Image `key` `<k>` was not found... similarly: a, b, c" | Zod refinement |
-| Empty `image.alt` | "Image `alt` must not be empty." | Zod `.min(1)` |
-| Missing `image` field | "Image `key` is required." | Zod required |
-| Programmatic call to `<BlobImage>` with unknown key | "This is a bug — the schema should have caught this." | Component throw |
+| Trigger                                             | Message                                                 | Surfaced via                              |
+| --------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
+| Missing `BLOB_READ_WRITE_TOKEN`                     | "Pull it with `vercel env pull .env.local`..."          | Integration throw at `astro:config:setup` |
+| Vercel Blob `list()` network failure                | "Failed to fetch Blob manifest: ..."                    | Integration throw                         |
+| Probe failure on raster                             | "Failed to probe dimensions for `<key>`: ..."           | Integration throw                         |
+| Probe returns no dims on SVG                        | Warning only; entry has `width: null, height: null`     | Console                                   |
+| MDX references missing key                          | "Image `key` `<k>` was not found... similarly: a, b, c" | Zod refinement                            |
+| Empty `image.alt`                                   | "Image `alt` must not be empty."                        | Zod `.min(1)`                             |
+| Missing `image` field                               | "Image `key` is required."                              | Zod required                              |
+| Programmatic call to `<BlobImage>` with unknown key | "This is a bug — the schema should have caught this."   | Component throw                           |
 
 Dev mode mirrors build mode for failures; no silent fallback to broken images.
 
@@ -468,6 +514,7 @@ Dev mode mirrors build mode for failures; no silent fallback to broken images.
 ## 15. Sequencing into Spec B
 
 Spec B (Mux primitive + `video-feature` block) follows. It will mirror this design where it can:
+
 - A shared `mux-video-schema.ts` in `_shared/`, alongside `blob-image-schema.ts`.
 - A small Mux integration (no manifest probing — Mux returns playback metadata directly).
 - A `video-feature` block at v0 position 6 (between `image-feature` and `pricing`).

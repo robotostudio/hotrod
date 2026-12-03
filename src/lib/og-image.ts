@@ -1,10 +1,10 @@
-import { render } from 'takumi-js';
-import { container, text, type Node } from 'takumi-js/helpers';
+import { render } from "takumi-js";
+import { container, text, type Node } from "takumi-js/helpers";
 
-export type OgVariant = 'page' | 'home';
+export type OgVariant = "page" | "home";
 
-const YELLOW = '#FFD700';
-const BLACK = '#000000';
+const YELLOW = "#FFD700";
+const BLACK = "#000000";
 const WIDTH = 1200;
 const HEIGHT = 630;
 const SQUARE = 40;
@@ -17,19 +17,33 @@ function chequerRow(blackFirst: boolean): Node {
     const isBlack = (i % 2 === 0) === blackFirst;
     cells.push(
       container({
-        style: { width: SQUARE, height: SQUARE, backgroundColor: isBlack ? BLACK : YELLOW },
+        style: {
+          width: SQUARE,
+          height: SQUARE,
+          backgroundColor: isBlack ? BLACK : YELLOW,
+        },
       }),
     );
   }
   return container({
-    style: { display: 'flex', flexDirection: 'row', width: WIDTH, height: SQUARE },
+    style: {
+      display: "flex",
+      flexDirection: "row",
+      width: WIDTH,
+      height: SQUARE,
+    },
     children: cells,
   });
 }
 
 function chequerStrip(): Node {
   return container({
-    style: { display: 'flex', flexDirection: 'column', width: WIDTH, height: STRIP_HEIGHT },
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      width: WIDTH,
+      height: STRIP_HEIGHT,
+    },
     children: [chequerRow(true), chequerRow(false)],
   });
 }
@@ -46,8 +60,8 @@ function fitTitleSize(title: string): number {
 function pageVariant(title: string): Node {
   return container({
     style: {
-      display: 'flex',
-      flexDirection: 'column',
+      display: "flex",
+      flexDirection: "column",
       width: WIDTH,
       height: HEIGHT,
       backgroundColor: YELLOW,
@@ -56,15 +70,15 @@ function pageVariant(title: string): Node {
       container({
         style: {
           flexGrow: 1,
-          display: 'flex',
-          alignItems: 'flex-end',
+          display: "flex",
+          alignItems: "flex-end",
           paddingLeft: 72,
           paddingRight: 72,
           paddingBottom: 56,
         },
         children: [
           text(title.toUpperCase(), {
-            fontFamily: 'Geist',
+            fontFamily: "Geist",
             fontWeight: 900,
             color: BLACK,
             fontSize: fitTitleSize(title),
@@ -82,8 +96,8 @@ function homeVariant(): Node {
   const wordSize = 116;
   return container({
     style: {
-      display: 'flex',
-      flexDirection: 'column',
+      display: "flex",
+      flexDirection: "column",
       width: WIDTH,
       height: HEIGHT,
       backgroundColor: YELLOW,
@@ -93,15 +107,15 @@ function homeVariant(): Node {
       container({
         style: {
           flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
           gap: 20,
         },
         children: [
-          text('CALL 1800', {
-            fontFamily: 'Geist',
+          text("CALL 1800", {
+            fontFamily: "Geist",
             fontWeight: 900,
             color: BLACK,
             fontSize: wordSize,
@@ -115,11 +129,11 @@ function homeVariant(): Node {
               paddingBottom: 12,
               paddingLeft: 32,
               paddingRight: 32,
-              display: 'flex',
+              display: "flex",
             },
             children: [
-              text('HOT ROD', {
-                fontFamily: 'Geist',
+              text("HOT ROD", {
+                fontFamily: "Geist",
                 fontWeight: 900,
                 color: YELLOW,
                 fontSize: wordSize,
@@ -139,6 +153,7 @@ export async function renderOgImage(opts: {
   title: string;
   variant: OgVariant;
 }): Promise<Uint8Array> {
-  const node = opts.variant === 'home' ? homeVariant() : pageVariant(opts.title);
+  const node =
+    opts.variant === "home" ? homeVariant() : pageVariant(opts.title);
   return render(node, { width: WIDTH, height: HEIGHT });
 }

@@ -1,6 +1,7 @@
-import { defineCollection, reference, z } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { buildBlocksField } from './blocks/build-blocks-field';
+import { glob } from "astro/loaders";
+import { defineCollection, reference, z } from "astro:content";
+
+import { buildBlocksField } from "./blocks/build-blocks-field";
 
 const dateMessage = (field: string) =>
   `\`${field}\` must be a valid ISO date, e.g. 2026-05-12.`;
@@ -26,17 +27,19 @@ const seoDescription = (field: string) =>
 // Optional SEO overrides. Use these only when the on-page `title`/`description`
 // don't make a great meta tag (e.g. very long, or contains site-internal jargon).
 // When absent, the meta tag falls back to the required field. Same length rules apply.
-const metaDescriptionOverride = seoDescription('metaDescription').optional();
+const metaDescriptionOverride = seoDescription("metaDescription").optional();
 
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/pages' }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/pages" }),
   schema: z
     .object({
-      title: requiredString('title'),
-      description: seoDescription('description'),
+      title: requiredString("title"),
+      description: seoDescription("description"),
       metaDescription: metaDescriptionOverride,
-      publishedAt: z.coerce.date({ message: dateMessage('publishedAt') }),
-      updatedAt: z.coerce.date({ message: dateMessage('updatedAt') }).optional(),
+      publishedAt: z.coerce.date({ message: dateMessage("publishedAt") }),
+      updatedAt: z.coerce
+        .date({ message: dateMessage("updatedAt") })
+        .optional(),
       draft: z.boolean().default(false),
       blocks: buildBlocksField(),
     })
@@ -44,15 +47,17 @@ const pages = defineCollection({
 });
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/blog' }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/blog" }),
   schema: z
     .object({
-      title: requiredString('title'),
-      description: seoDescription('description'),
+      title: requiredString("title"),
+      description: seoDescription("description"),
       metaDescription: metaDescriptionOverride,
-      publishedAt: z.coerce.date({ message: dateMessage('publishedAt') }),
-      updatedAt: z.coerce.date({ message: dateMessage('updatedAt') }).optional(),
-      author: reference('authors'),
+      publishedAt: z.coerce.date({ message: dateMessage("publishedAt") }),
+      updatedAt: z.coerce
+        .date({ message: dateMessage("updatedAt") })
+        .optional(),
+      author: reference("authors"),
       tags: z.array(z.string()).default([]),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
@@ -61,23 +66,28 @@ const blog = defineCollection({
 });
 
 const authors = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/authors' }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/authors" }),
   schema: z
     .object({
-      name: requiredString('name'),
+      name: requiredString("name"),
       role: z.string().optional(),
-      shortBio: requiredString('shortBio'),
+      shortBio: requiredString("shortBio"),
       social: z
         .object({
           twitter: z.string().optional(),
           github: z.string().optional(),
           linkedin: z.string().optional(),
-          website: z.string().url({ message: '`social.website` must be a URL.' }).optional(),
+          website: z
+            .string()
+            .url({ message: "`social.website` must be a URL." })
+            .optional(),
         })
         .strict()
         .default({}),
-      publishedAt: z.coerce.date({ message: dateMessage('publishedAt') }),
-      updatedAt: z.coerce.date({ message: dateMessage('updatedAt') }).optional(),
+      publishedAt: z.coerce.date({ message: dateMessage("publishedAt") }),
+      updatedAt: z.coerce
+        .date({ message: dateMessage("updatedAt") })
+        .optional(),
     })
     .strict(),
 });

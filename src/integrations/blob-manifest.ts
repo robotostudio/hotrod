@@ -1,8 +1,9 @@
-import type { AstroIntegration } from 'astro';
-import { list } from '@vercel/blob';
-import probe from 'probe-image-size';
-import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import { list } from "@vercel/blob";
+import type { AstroIntegration } from "astro";
+import probe from "probe-image-size";
 
 interface BlobEntry {
   url: string;
@@ -10,46 +11,50 @@ interface BlobEntry {
   height: number | null;
 }
 
-const GENERATED_DIR = 'src/generated';
+const GENERATED_DIR = "src/generated";
 const GENERATED_FILE = `${GENERATED_DIR}/blob-manifest.ts`;
 
 function inferContentType(pathname: string): string {
-  const ext = pathname.split('.').pop()?.toLowerCase() ?? '';
+  const ext = pathname.split(".").pop()?.toLowerCase() ?? "";
   switch (ext) {
-    case 'svg':
-      return 'image/svg+xml';
-    case 'jpg':
-    case 'jpeg':
-      return 'image/jpeg';
-    case 'png':
-      return 'image/png';
-    case 'webp':
-      return 'image/webp';
-    case 'avif':
-      return 'image/avif';
-    case 'gif':
-      return 'image/gif';
+    case "svg":
+      return "image/svg+xml";
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "avif":
+      return "image/avif";
+    case "gif":
+      return "image/gif";
     default:
-      return 'application/octet-stream';
+      return "application/octet-stream";
   }
 }
 
-async function buildManifest(
-  logger: { info: (msg: string) => void; warn: (msg: string) => void },
-): Promise<Record<string, BlobEntry>> {
+async function buildManifest(logger: {
+  info: (msg: string) => void;
+  warn: (msg: string) => void;
+}): Promise<Record<string, BlobEntry>> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     throw new Error(
-      'BLOB_READ_WRITE_TOKEN is not set. ' +
-        'Pull it with `vercel env pull .env.local`, or add it to .env. ' +
-        'Without it, the Vercel Blob manifest cannot be built.',
+      "BLOB_READ_WRITE_TOKEN is not set. " +
+        "Pull it with `vercel env pull .env.local`, or add it to .env. " +
+        "Without it, the Vercel Blob manifest cannot be built.",
     );
   }
 
-  const allBlobs: Awaited<ReturnType<typeof list>>['blobs'] = [];
+  const allBlobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
   let cursor: string | undefined = undefined;
   do {
-    const page: Awaited<ReturnType<typeof list>> = await list({ token, cursor });
+    const page: Awaited<ReturnType<typeof list>> = await list({
+      token,
+      cursor,
+    });
     allBlobs.push(...page.blobs);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
@@ -77,7 +82,7 @@ async function probeDims(
     const result = await probe(url);
     return { width: result.width, height: result.height };
   } catch (err) {
-    if (contentType === 'image/svg+xml') {
+    if (contentType === "image/svg+xml") {
       logger.warn(
         `[blob-manifest] SVG "${key}" has no intrinsic dimensions; ` +
           `it will render without width/height and rely on CSS sizing.`,
@@ -90,7 +95,9 @@ async function probeDims(
   }
 }
 
-async function writeManifest(manifest: Record<string, BlobEntry>): Promise<void> {
+async function writeManifest(
+  manifest: Record<string, BlobEntry>,
+): Promise<void> {
   const sorted = Object.keys(manifest)
     .sort()
     .reduce<Record<string, BlobEntry>>((acc, k) => {
@@ -105,18 +112,20 @@ export type BlobManifestKey = keyof typeof BLOB_MANIFEST;
 `;
 
   await mkdir(resolve(GENERATED_DIR), { recursive: true });
-  await writeFile(resolve(GENERATED_FILE), body, 'utf8');
+  await writeFile(resolve(GENERATED_FILE), body, "utf8");
 }
 
 export function blobManifest(): AstroIntegration {
   return {
-    name: 'hotrod-blob-manifest',
+    name: "hotrod-blob-manifest",
     hooks: {
-      'astro:config:setup': async ({ logger }) => {
-        logger.info('Building Blob manifest...');
+      "astro:config:setup": async ({ logger }) => {
+        logger.info("Building Blob manifest...");
         const manifest = await buildManifest(logger);
         await writeManifest(manifest);
-        logger.info(`Blob manifest written: ${Object.keys(manifest).length} entries.`);
+        logger.info(
+          `Blob manifest written: ${Object.keys(manifest).length} entries.`,
+        );
       },
     },
   };
