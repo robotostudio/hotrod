@@ -2,12 +2,16 @@ import { z } from "astro/zod";
 
 import { blockSchemas } from "./registry";
 
-// z.discriminatedUnion takes a non-empty tuple: name one schema, spread the rest.
-const { hero, ...otherSchemas } = blockSchemas;
+// z.discriminatedUnion takes a non-empty tuple: take the first schema, spread the rest.
+const [firstSchema, ...otherSchemas] = Object.values(blockSchemas);
+
+if (!firstSchema) {
+  throw new Error("src/blocks/registry.ts registers no block schemas.");
+}
 
 const blockSchema = z.discriminatedUnion("type", [
-  hero,
-  ...Object.values(otherSchemas),
+  firstSchema,
+  ...otherSchemas,
 ]);
 
 export function buildBlocksField(): z.ZodOptional<

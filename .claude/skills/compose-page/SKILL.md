@@ -124,6 +124,7 @@ get two dividers back to back. Alternate yellow and black where you can.
 ## 7. Validate, then look
 
 ```sh
+bun run format    # formats what you changed; `bun run check` fails on unformatted content
 bun run build     # runs every Zod schema; the error names the file and field
 bun run dev       # http://localhost:4321/<slug>
 ```

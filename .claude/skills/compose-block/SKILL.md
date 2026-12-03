@@ -174,6 +174,7 @@ Pass `sizes` to `BlobImage` matching the column the image fills.
 ## 6. Verify
 
 ```sh
+bun run format    # format what you changed first
 bun run check     # types, registry lockstep, lint, format (needs env vars: `shelve pull`)
 bun run build     # schemas, every page renders
 bun run dev       # look at it

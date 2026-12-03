@@ -8,7 +8,7 @@ interface Props {
 
 const { video, class: className } = Astro.props;
 
-const entry = new Map(Object.entries(MUX_MANIFEST)).get(video.playbackId);
+const entry = MUX_MANIFEST[video.playbackId];
 
 if (!entry) {
   throw new Error(

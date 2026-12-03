@@ -12,10 +12,9 @@ import { blobManifest } from "./src/integrations/blob-manifest.ts";
 import { muxManifest } from "./src/integrations/mux-manifest.ts";
 import { hotrodTaxiTheme } from "./src/integrations/shiki-hotrod-taxi.ts";
 
-// Load .env, .env.local, and mode-specific env files into process.env so that
-// integrations running at astro:config:setup (e.g. blobManifest) can read
-// secrets like BLOB_READ_WRITE_TOKEN. Astro's CLI does not do this automatically
-// for the config layer — Vite's loadEnv reads the same files Vite would.
+// Load .env, .env.local, and mode-specific env files into process.env, so the
+// tokens passed to blobManifest and muxManifest below are set. Astro's CLI does
+// not do this for the config layer — Vite's loadEnv reads the same files Vite would.
 const env = loadEnv(process.env.NODE_ENV || "development", process.cwd(), "");
 
 for (const [key, value] of Object.entries(env)) {

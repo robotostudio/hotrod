@@ -20,7 +20,7 @@ through `CLAUDE.md`.
 4. **Design tokens only.** Colours come from `src/styles/global.css`. No hex
    codes or palette classes in components.
 5. **kebab-case filenames** for everything, including `.astro` files. Import
-   bindings stay PascalCase (`import SiteNav from './site-nav.astro'`).
+   bindings stay PascalCase (`import SiteNav from "./site-nav.astro"`).
 6. **The build is the gate, then look.** `bun run build` runs every schema. A
    green build is not done: open the page in `bun run dev` and check it at phone
    and desktop width.
