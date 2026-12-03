@@ -17,9 +17,7 @@ const {
   sizes = "(min-width: 768px) 50vw, 100vw",
 } = Astro.props;
 
-const entry = BLOB_MANIFEST[image.key as keyof typeof BLOB_MANIFEST] as
-  | { url: string; width: number | null; height: number | null }
-  | undefined;
+const entry = new Map(Object.entries(BLOB_MANIFEST)).get(image.key);
 
 if (!entry) {
   throw new Error(

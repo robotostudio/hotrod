@@ -14,22 +14,23 @@ const featured = posts.find((post) => post.data.featured);
 
 const regular = posts.filter((post) => !post.data.featured);
 
-const authorsById = new Map<string, string>();
+const postAuthors = await Promise.all(
+  posts.map(async (post) => {
+    const author = await getEntry(post.data.author);
 
-for (const post of posts) {
-  if (authorsById.has(post.data.author.id)) {
-    continue;
-  }
-  const author = await getEntry(post.data.author);
+    if (!author) {
+      throw new Error(
+        `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
+      );
+    }
 
-  if (!author) {
-    throw new Error(
-      `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
-    );
-  }
+    return author;
+  }),
+);
 
-  authorsById.set(author.id, author.data.name);
-}
+const authorsById = new Map(
+  postAuthors.map((author) => [author.id, author.data.name]),
+);
 
 function authorName(id: string): string {
   const name = authorsById.get(id);
@@ -37,6 +38,7 @@ function authorName(id: string): string {
   if (!name) {
     throw new Error(`Missing author lookup for "${id}".`);
   }
+
   return name;
 }
 

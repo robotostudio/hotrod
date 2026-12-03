@@ -63,15 +63,19 @@ function fitTitleSize(title: string): number {
   if (length <= 24) {
     return 96;
   }
+
   if (length <= 40) {
     return 80;
   }
+
   if (length <= 60) {
     return 64;
   }
+
   if (length <= 90) {
     return 52;
   }
+
   return 42;
 }
 
@@ -110,9 +114,20 @@ function pageVariant(title: string): Node {
   });
 }
 
-function homeVariant(): Node {
-  const wordSize = 116;
+const HOME_WORD_SIZE = 116;
 
+function homeWord(word: string, color: string): Node {
+  return text(word, {
+    fontFamily: "Geist",
+    fontWeight: 900,
+    color,
+    fontSize: HOME_WORD_SIZE,
+    lineHeight: 1,
+    letterSpacing: -4,
+  });
+}
+
+function homeVariant(): Node {
   return container({
     style: {
       display: "flex",
@@ -133,14 +148,7 @@ function homeVariant(): Node {
           gap: 20,
         },
         children: [
-          text("CALL 1800", {
-            fontFamily: "Geist",
-            fontWeight: 900,
-            color: BLACK,
-            fontSize: wordSize,
-            lineHeight: 1,
-            letterSpacing: -4,
-          }),
+          homeWord("CALL 1800", BLACK),
           container({
             style: {
               backgroundColor: BLACK,
@@ -150,16 +158,7 @@ function homeVariant(): Node {
               paddingRight: 32,
               display: "flex",
             },
-            children: [
-              text("HOT ROD", {
-                fontFamily: "Geist",
-                fontWeight: 900,
-                color: YELLOW,
-                fontSize: wordSize,
-                lineHeight: 1,
-                letterSpacing: -4,
-              }),
-            ],
+            children: [homeWord("HOT ROD", YELLOW)],
           }),
         ],
       }),

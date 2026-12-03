@@ -35,6 +35,7 @@ export const blockComponents = {
   "cta-banner": CtaBannerComponent,
   "image-feature": ImageFeatureComponent,
   "video-feature": VideoFeatureComponent,
+  // oxlint-disable-next-line roboto/no-unsafe-dictionary-type -- config false positive: `satisfies` only checks every block has a component; blockComponents keeps its own type. tsgolint types .astro imports as errors, so a component type here fails no-unsafe-assignment.
 } satisfies Record<keyof typeof blockSchemas, unknown>;
 
 export type BlockType = keyof typeof blockSchemas;

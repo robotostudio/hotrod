@@ -2,14 +2,19 @@ import { z } from "astro/zod";
 
 import { blockSchemas } from "./registry";
 
-const schemaList = Object.values(blockSchemas) as unknown as [
-  (typeof blockSchemas)[keyof typeof blockSchemas],
-  ...(typeof blockSchemas)[keyof typeof blockSchemas][],
-];
+// z.discriminatedUnion takes a non-empty tuple: name one schema, spread the rest.
+const { hero, ...otherSchemas } = blockSchemas;
 
-export function buildBlocksField() {
+const blockSchema = z.discriminatedUnion("type", [
+  hero,
+  ...Object.values(otherSchemas),
+]);
+
+export function buildBlocksField(): z.ZodOptional<
+  z.ZodArray<typeof blockSchema>
+> {
   return z
-    .array(z.discriminatedUnion("type", schemaList))
+    .array(blockSchema)
     .min(1, {
       message:
         "`blocks` is empty. Either remove the `blocks:` line, or add at least one block entry, e.g. `- type: hero`.",

@@ -3,7 +3,7 @@ import { z } from "astro/zod";
 import { BLOB_MANIFEST } from "../../generated/blob-manifest";
 
 function suggestNearby(badKey: string): string {
-  const prefix = badKey.split("/")[0] ?? "";
+  const [prefix = ""] = badKey.split("/");
 
   const close = Object.keys(BLOB_MANIFEST)
     .filter((candidate) => candidate.startsWith(prefix))

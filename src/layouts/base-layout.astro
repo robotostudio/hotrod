@@ -46,11 +46,11 @@ const {
   jsonLd,
 } = Astro.props;
 
-const pathname = Astro.url.pathname.replace(/\/$/, "");
+const pathname = Astro.url.pathname.replace(/\/$/u, "");
 
-const isHome = pathname === "";
+const isHome = !pathname;
 
-const ogSlug = isHome ? "index" : pathname.replace(/^\//, "");
+const ogSlug = isHome ? "index" : pathname.replace(/^\//u, "");
 
 const baseUrl = Astro.site ?? Astro.url;
 
@@ -58,7 +58,7 @@ const ogImageUrl =
   ogImageOverride ?? new URL(`/og/${ogSlug}.png`, baseUrl).toString();
 
 const canonicalUrl = new URL(
-  pathname === "" ? "/" : `${pathname}/`,
+  pathname ? `${pathname}/` : "/",
   baseUrl,
 ).toString();
 
@@ -70,52 +70,50 @@ const seoDescription = metaDescription ?? description;
 
 const rssUrl = new URL("/rss.xml", baseUrl).toString();
 
-function buildDefaultJsonLd(): unknown {
-  const publisher = {
-    "@type": "Organization",
-    name: ORG_NAME,
-    url: ORG_URL,
+const publisher = {
+  "@type": "Organization",
+  name: ORG_NAME,
+  url: ORG_URL,
+};
+
+function articleJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description: seoDescription,
+    image: ogImageUrl,
+    datePublished: publishedAt?.toISOString(),
+    dateModified: (updatedAt ?? publishedAt)?.toISOString(),
+    mainEntityOfPage: canonicalUrl,
+    ...(author && {
+      author: {
+        "@type": "Person",
+        name: author.name,
+        ...(author.url && { url: author.url }),
+      },
+    }),
+    publisher,
   };
+}
 
-  if (type === "article") {
-    return {
+function homeJsonLd() {
+  return [
+    {
       "@context": "https://schema.org",
-      "@type": "Article",
-      headline: title,
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: baseUrl.toString(),
       description: seoDescription,
-      image: ogImageUrl,
-      datePublished: publishedAt?.toISOString(),
-      dateModified: (updatedAt ?? publishedAt)?.toISOString(),
-      mainEntityOfPage: canonicalUrl,
-      ...(author
-        ? {
-            author: {
-              "@type": "Person",
-              name: author.name,
-              ...(author.url ? { url: author.url } : {}),
-            },
-          }
-        : {}),
-      publisher,
-    };
-  }
+    },
+    {
+      "@context": "https://schema.org",
+      ...publisher,
+    },
+  ];
+}
 
-  if (isHome) {
-    return [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE_NAME,
-        url: baseUrl.toString(),
-        description: seoDescription,
-      },
-      {
-        "@context": "https://schema.org",
-        ...publisher,
-      },
-    ];
-  }
-
+function pageJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -128,6 +126,14 @@ function buildDefaultJsonLd(): unknown {
       url: baseUrl.toString(),
     },
   };
+}
+
+function buildDefaultJsonLd() {
+  if (type === "article") {
+    return articleJsonLd();
+  }
+
+  return isHome ? homeJsonLd() : pageJsonLd();
 }
 
 const resolvedJsonLd = jsonLd ?? buildDefaultJsonLd();

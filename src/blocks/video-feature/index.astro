@@ -15,16 +15,15 @@ interface Props {
 
 const { heading, body, video, badges, tiles } = Astro.props;
 
-const topLeft = badges[0];
+const [topLeft, bottomRight] = badges;
 
-const bottomRight = badges[1];
+// Full class names, so Tailwind finds them. Four tiles, the most the schema allows, is the default.
+const TILE_COLS = new Map([
+  [2, "md:grid-cols-2"],
+  [3, "md:grid-cols-3"],
+]);
 
-const tileCols =
-  tiles.length === 2
-    ? "md:grid-cols-2"
-    : tiles.length === 3
-      ? "md:grid-cols-3"
-      : "md:grid-cols-4";
+const tileCols = TILE_COLS.get(tiles.length) || "md:grid-cols-4";
 ---
 
 <CheckerboardDivider />

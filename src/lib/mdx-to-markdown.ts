@@ -22,22 +22,21 @@ const POST_CTA_DEFAULTS = {
   href: "/contact",
 } as const;
 
-const IMPORT_LINE = /^\s*import\s+[^\n]+?\n/gm;
+const IMPORT_LINE = /^\s*import\s+[^\n]+?\n/gmu;
 
-const POST_CTA_TAG = /<PostCTA\s*([^/]*?)\s*\/>/g;
+const POST_CTA_TAG = /<PostCTA\s*([^/]*?)\s*\/>/gu;
 
-const ATTR = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/g;
+const ATTR =
+  /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/gu;
 
-function parseAttrs(raw: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  let match: RegExpExecArray | null;
-
-  while ((match = ATTR.exec(raw)) !== null) {
-    const [, key = "", dq, sq, btq, bdq] = match;
-    out[key] = dq ?? sq ?? btq ?? bdq ?? "";
-  }
-
-  return out;
+function parseAttrs(raw: string) {
+  // One quote style matches per attribute, so at most one of the value groups is set.
+  return Object.fromEntries(
+    Array.from(raw.matchAll(ATTR), ([, key = "", dq, sq, btq, bdq]) => [
+      key,
+      dq || sq || btq || bdq || "",
+    ]),
+  );
 }
 
 function renderPostCTA(attrs: Record<string, string>): string {
@@ -62,5 +61,5 @@ export function mdxToMarkdown(body: string): string {
     renderPostCTA(parseAttrs(attrs)),
   );
 
-  return `${withCTAs.replace(/^\s+/, "").replace(/\s+$/, "")}\n`;
+  return `${withCTAs.replace(/^\s+/u, "").replace(/\s+$/u, "")}\n`;
 }

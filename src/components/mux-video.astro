@@ -8,15 +8,7 @@ interface Props {
 
 const { video, class: className } = Astro.props;
 
-const entry = MUX_MANIFEST[video.playbackId as keyof typeof MUX_MANIFEST] as
-  | {
-      assetId: string;
-      aspectRatio: string | null;
-      duration: number | null;
-      status: string;
-      title: string | null;
-    }
-  | undefined;
+const entry = new Map(Object.entries(MUX_MANIFEST)).get(video.playbackId);
 
 if (!entry) {
   throw new Error(
@@ -25,7 +17,7 @@ if (!entry) {
   );
 }
 
-const aspect = entry.aspectRatio ?? "16:9";
+const aspect = entry.aspectRatio || "16:9";
 
 const aspectCss = aspect.replace(":", "/");
 ---
@@ -39,5 +31,6 @@ const aspectCss = aspect.replace(":", "/");
 ></mux-player>
 
 <script>
+  // oxlint-disable-next-line import/no-unassigned-import -- the import registers the <mux-player> custom element; its side effect is the point.
   import "@mux/mux-player";
 </script>

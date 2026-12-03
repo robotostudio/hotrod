@@ -1,9 +1,9 @@
 import rss from "@astrojs/rss";
-import type { APIContext } from "astro";
+import type { APIRoute } from "astro";
 
 import { getPublishedPosts } from "../lib/content";
 
-export async function GET(context: APIContext) {
+export const GET: APIRoute = async (context) => {
   const posts = await getPublishedPosts();
 
   if (!context.site) {
@@ -23,4 +23,4 @@ export async function GET(context: APIContext) {
     })),
     customData: "<language>en-gb</language>",
   });
-}
+};

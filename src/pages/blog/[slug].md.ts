@@ -1,18 +1,18 @@
-import type { APIRoute, GetStaticPaths } from "astro";
+import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from "astro";
 
 import { getPublishedPosts } from "../../lib/content";
 import { mdxToMarkdown } from "../../lib/mdx-to-markdown";
 
-export const getStaticPaths: GetStaticPaths = async () => {
+export const getStaticPaths = (async () => {
   const posts = await getPublishedPosts();
 
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-};
+}) satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ props }) => {
-  const { post } = props as {
-    post: Awaited<ReturnType<typeof getPublishedPosts>>[number];
-  };
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+export const GET: APIRoute<Props> = ({ props }) => {
+  const { post } = props;
 
   const { title, description, publishedAt, updatedAt, author, tags } =
     post.data;
@@ -27,14 +27,16 @@ export const GET: APIRoute = ({ props }) => {
   if (updatedAt) {
     header.push(`updatedAt: ${updatedAt.toISOString().slice(0, 10)}`);
   }
+
   header.push(`author: ${JSON.stringify(author.id)}`);
 
   if (tags.length > 0) {
     header.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
   }
+
   header.push("---", "");
 
-  const body = mdxToMarkdown(post.body ?? "");
+  const body = mdxToMarkdown(post.body || "");
 
   return new Response(`${header.join("\n")}\n${body}`, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },

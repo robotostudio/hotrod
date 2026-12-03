@@ -29,8 +29,8 @@ const personJsonLd = {
   name,
   url: profileUrl,
   description: shortBio,
-  ...(role ? { jobTitle: role } : {}),
-  ...(sameAs.length > 0 ? { sameAs } : {}),
+  ...(role && { jobTitle: role }),
+  ...(sameAs.length > 0 && { sameAs }),
 };
 
 const metaDescription = `${shortBio}${role ? ` ${role} at Roboto Studio.` : ""} Writing on Hotrod — the agent-first Astro starter for agent-edited marketing sites.`;

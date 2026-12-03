@@ -8,6 +8,7 @@ function suggestNearby(_badId: string): string {
   if (known.length === 0) {
     return "(none — manifest is empty)";
   }
+
   return known.slice(0, 3).join(", ");
 }
 

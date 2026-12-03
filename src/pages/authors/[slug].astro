@@ -1,10 +1,11 @@
 ---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 
 import AuthorLayout from "../../layouts/author-layout.astro";
 import { getPublishedAuthors, getPublishedPosts } from "../../lib/content";
 
-export async function getStaticPaths() {
+export const getStaticPaths = (async () => {
   const [authors, posts] = await Promise.all([
     getPublishedAuthors(),
     getPublishedPosts(),
@@ -17,7 +18,9 @@ export async function getStaticPaths() {
       posts: posts.filter((post) => post.data.author.id === author.id),
     },
   }));
-}
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { author, posts } = Astro.props;
 

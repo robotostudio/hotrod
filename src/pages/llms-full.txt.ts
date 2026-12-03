@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
       "",
       post.data.description,
       "",
-      mdxToMarkdown(post.body ?? ""),
+      mdxToMarkdown(post.body || ""),
     );
   }
 
