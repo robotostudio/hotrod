@@ -1,4 +1,4 @@
-import { z } from "astro:content";
+import { z } from "astro/zod";
 
 import { MUX_MANIFEST } from "../../generated/mux-manifest";
 
@@ -19,7 +19,7 @@ export const muxVideoSchema = z
       .superRefine((id, ctx) => {
         if (!(id in MUX_MANIFEST)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message:
               `Video \`playbackId\` "${id}" was not found in Mux (or is not a public playback ID). ` +
               `Upload the asset in the Mux dashboard with playback policy "public", then restart dev / rebuild. ` +

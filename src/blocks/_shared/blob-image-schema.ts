@@ -1,4 +1,4 @@
-import { z } from "astro:content";
+import { z } from "astro/zod";
 
 import { BLOB_MANIFEST } from "../../generated/blob-manifest";
 
@@ -22,7 +22,7 @@ export const blobImageSchema = z
       .superRefine((k, ctx) => {
         if (!(k in BLOB_MANIFEST)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message:
               `Image \`key\` "${k}" was not found in Vercel Blob. ` +
               `Upload it via the Vercel dashboard, then restart dev / rebuild. ` +

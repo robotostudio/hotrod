@@ -1,5 +1,6 @@
 import { glob } from "astro/loaders";
-import { defineCollection, reference, z } from "astro:content";
+import { z } from "astro/zod";
+import { defineCollection, reference } from "astro:content";
 
 import { buildBlocksField } from "./blocks/build-blocks-field";
 
@@ -78,7 +79,6 @@ const authors = defineCollection({
           github: z.string().optional(),
           linkedin: z.string().optional(),
           website: z
-            .string()
             .url({ message: "`social.website` must be a URL." })
             .optional(),
         })

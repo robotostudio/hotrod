@@ -1,4 +1,4 @@
-import { z } from "astro:content";
+import { z } from "astro/zod";
 
 import { buttonSchema } from "../_shared/button-schema";
 
