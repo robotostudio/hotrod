@@ -20,6 +20,7 @@
 - `--accent` = `#FFEB3B` → class `bg-accent`
 
 Block bg conventions:
+
 - Yellow sections → `bg-background text-foreground`
 - Black sections → `bg-foreground text-background` (or equivalently `bg-primary text-primary-foreground`)
 
@@ -30,6 +31,7 @@ Stick to these tokens everywhere; no inline hex codes.
 ## File map
 
 **New files:**
+
 - `src/blocks/_shared/button-schema.ts`
 - `src/components/lucide.astro`
 - `src/components/highlight-title.astro`
@@ -40,6 +42,7 @@ Stick to these tokens everywhere; no inline hex codes.
 - `src/content/pages/contact.mdx`
 
 **Rewritten files (each block):**
+
 - `src/blocks/hero/{schema.ts, index.astro}`
 - `src/blocks/figures/{schema.ts, index.astro}`
 - `src/blocks/card-grid/{schema.ts, index.astro}`
@@ -48,6 +51,7 @@ Stick to these tokens everywhere; no inline hex codes.
 - `src/blocks/cta-banner/{schema.ts, index.astro}`
 
 **Modified files:**
+
 - `astro.config.mjs` — register `astro-icon` integration
 - `package.json` / `pnpm-lock.yaml` — add `astro-icon`, `@iconify-json/lucide`
 - `src/layouts/base-layout.astro` — swap inline nav/footer for components; add footer-bottom divider
@@ -55,6 +59,7 @@ Stick to these tokens everywhere; no inline hex codes.
 - `src/content/pages/index.mdx` — replace body with block-composed frontmatter
 
 **Deleted files:**
+
 - `src/components/page-sections.astro`
 
 ---
@@ -62,6 +67,7 @@ Stick to these tokens everywhere; no inline hex codes.
 ## Task 1: Install astro-icon + Lucide and register the integration
 
 **Files:**
+
 - Modify: `package.json`, `pnpm-lock.yaml`
 - Modify: `astro.config.mjs`
 
@@ -79,7 +85,7 @@ Read the file first. The current file imports `mdx`, the Vercel adapter, and use
 Add the import (with the other integration imports):
 
 ```ts
-import icon from 'astro-icon';
+import icon from "astro-icon";
 ```
 
 And add `icon()` to the `integrations: [...]` array (no options needed; the lucide set is auto-discovered from the dev dependency).
@@ -114,6 +120,7 @@ EOF
 ## Task 2: Create the `Lucide` icon wrapper
 
 **Files:**
+
 - Create: `src/components/lucide.astro`
 
 A thin wrapper around `astro-icon`'s `<Icon>` that prefixes `lucide:` so block authors and components write bare names like `'phone'`.
@@ -122,7 +129,7 @@ A thin wrapper around `astro-icon`'s `<Icon>` that prefixes `lucide:` so block a
 
 ```astro
 ---
-import { Icon } from 'astro-icon/components';
+import { Icon } from "astro-icon/components";
 
 type Props = {
   name: string;
@@ -131,6 +138,7 @@ type Props = {
 
 const { name, class: className } = Astro.props;
 ---
+
 <Icon name={`lucide:${name}`} class={className} />
 ```
 
@@ -159,6 +167,7 @@ EOF
 ## Task 3: Create the shared button schema
 
 **Files:**
+
 - Create: `src/blocks/_shared/button-schema.ts`
 
 Shared between hero and cta-banner.
@@ -166,17 +175,17 @@ Shared between hero and cta-banner.
 - [ ] **Step 1: Create `src/blocks/_shared/button-schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const buttonSchema = z
   .object({
     label: z
-      .string({ message: '`buttons[].label` is required.' })
-      .min(1, { message: '`buttons[].label` must not be empty.' }),
+      .string({ message: "`buttons[].label` is required." })
+      .min(1, { message: "`buttons[].label` must not be empty." }),
     href: z
-      .string({ message: '`buttons[].href` is required.' })
-      .min(1, { message: '`buttons[].href` must not be empty.' }),
-    variant: z.enum(['filled', 'outlined']).default('filled'),
+      .string({ message: "`buttons[].href` is required." })
+      .min(1, { message: "`buttons[].href` must not be empty." }),
+    variant: z.enum(["filled", "outlined"]).default("filled"),
     icon: z.string().optional(),
   })
   .strict();
@@ -207,6 +216,7 @@ EOF
 ## Task 4: Create the `HighlightTitle` parser component
 
 **Files:**
+
 - Create: `src/components/highlight-title.astro`
 
 Splits a string on `==…==` markers. Even-index segments render plain; odd-index segments render as a block-level `<mark>` with a leading `<br>` so the highlight drops to its own line.
@@ -221,20 +231,21 @@ type Props = {
 
 const { text } = Astro.props;
 
-const segments = text.split('==');
+const segments = text.split("==");
 // even-index segments are plain text; odd-index segments are highlights.
 ---
+
 {segments.map((segment, i) =>
-  i % 2 === 0
-    ? <Fragment set:text={segment} />
-    : (
-      <>
-        <br />
-        <mark class="inline-block bg-foreground text-background px-4 py-2 mt-2">
-          {segment}
-        </mark>
-      </>
-    )
+  i % 2 === 0 ? (
+    <Fragment set:text={segment} />
+  ) : (
+    <>
+      <br />
+      <mark class="mt-2 inline-block bg-foreground px-4 py-2 text-background">
+        {segment}
+      </mark>
+    </>
+  ),
 )}
 ```
 
@@ -265,6 +276,7 @@ EOF
 ## Task 5: Implement the `hero` block
 
 **Files:**
+
 - Rewrite: `src/blocks/hero/schema.ts`
 - Rewrite: `src/blocks/hero/index.astro`
 
@@ -273,22 +285,23 @@ Yellow full-bleed section. Title with optional `==highlight==`, body text, 1–3
 - [ ] **Step 1: Rewrite `src/blocks/hero/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
-import { buttonSchema } from '../_shared/button-schema';
+import { z } from "astro:content";
+
+import { buttonSchema } from "../_shared/button-schema";
 
 export const heroSchema = z
   .object({
-    type: z.literal('hero'),
+    type: z.literal("hero"),
     title: z
-      .string({ message: '`hero.title` is required.' })
-      .min(1, { message: '`hero.title` must not be empty.' }),
+      .string({ message: "`hero.title` is required." })
+      .min(1, { message: "`hero.title` must not be empty." }),
     text: z
-      .string({ message: '`hero.text` is required.' })
-      .min(1, { message: '`hero.text` must not be empty.' }),
+      .string({ message: "`hero.text` is required." })
+      .min(1, { message: "`hero.text` must not be empty." }),
     buttons: z
       .array(buttonSchema)
-      .min(1, { message: '`hero.buttons` must contain at least one button.' })
-      .max(3, { message: '`hero.buttons` can contain at most three buttons.' }),
+      .min(1, { message: "`hero.buttons` must contain at least one button." })
+      .max(3, { message: "`hero.buttons` can contain at most three buttons." }),
   })
   .strict();
 ```
@@ -297,46 +310,45 @@ export const heroSchema = z
 
 ```astro
 ---
-import HighlightTitle from '../../components/highlight-title.astro';
-import Lucide from '../../components/lucide.astro';
+import HighlightTitle from "../../components/highlight-title.astro";
+import Lucide from "../../components/lucide.astro";
 
 type Props = {
-  type: 'hero';
+  type: "hero";
   title: string;
   text: string;
   buttons: {
     label: string;
     href: string;
-    variant: 'filled' | 'outlined';
+    variant: "filled" | "outlined";
     icon?: string;
   }[];
 };
 
 const { title, text, buttons } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl text-center">
-    <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight">
+    <h1 class="mb-6 text-6xl font-black tracking-tight md:text-8xl">
       <HighlightTitle text={title} />
     </h1>
-    <p class="text-xl md:text-2xl font-semibold max-w-2xl mx-auto mb-10">
+    <p class="mx-auto mb-10 max-w-2xl text-xl font-semibold md:text-2xl">
       {text}
     </p>
-    <div class="flex flex-col sm:flex-row gap-4 justify-center items-stretch">
-      {buttons.map((button) => (
-        <a
-          href={button.href}
-          class:list={[
-            'inline-flex items-center justify-center font-bold text-lg px-8 py-6 transition-colors',
-            button.variant === 'filled'
-              ? 'bg-foreground text-background hover:bg-foreground/90'
-              : 'border-4 border-foreground text-foreground hover:bg-foreground hover:text-background',
-          ]}
-        >
-          {button.icon && <Lucide name={button.icon} class="mr-2 w-5 h-5" />}
-          {button.label}
-        </a>
-      ))}
+    <div class="flex flex-col items-stretch justify-center gap-4 sm:flex-row">
+      {buttons.map((button) => <a
+        href={button.href}
+        class:list={[
+          "inline-flex items-center justify-center px-8 py-6 text-lg font-bold transition-colors",
+          button.variant === "filled"
+            ? "bg-foreground text-background hover:bg-foreground/90"
+            : "border-4 border-foreground text-foreground hover:bg-foreground hover:text-background",
+        ]}
+      >
+        {button.icon && <Lucide name={button.icon} class="mr-2 h-5 w-5" />}
+        {button.label}
+      </a>)}
     </div>
   </div>
 </section>
@@ -370,6 +382,7 @@ EOF
 ## Task 6: Implement the `figures` block
 
 **Files:**
+
 - Rewrite: `src/blocks/figures/schema.ts`
 - Rewrite: `src/blocks/figures/index.astro`
 
@@ -378,26 +391,30 @@ Black full-bleed section. Stats grid (2–6 items). Emits dividers top + bottom.
 - [ ] **Step 1: Rewrite `src/blocks/figures/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const figuresSchema = z
   .object({
-    type: z.literal('figures'),
+    type: z.literal("figures"),
     items: z
       .array(
         z
           .object({
             value: z
-              .string({ message: '`figures.items[].value` is required.' })
-              .min(1, { message: '`figures.items[].value` must not be empty.' }),
+              .string({ message: "`figures.items[].value` is required." })
+              .min(1, {
+                message: "`figures.items[].value` must not be empty.",
+              }),
             label: z
-              .string({ message: '`figures.items[].label` is required.' })
-              .min(1, { message: '`figures.items[].label` must not be empty.' }),
+              .string({ message: "`figures.items[].label` is required." })
+              .min(1, {
+                message: "`figures.items[].label` must not be empty.",
+              }),
           })
           .strict(),
       )
-      .min(2, { message: '`figures.items` must contain at least two items.' })
-      .max(6, { message: '`figures.items` can contain at most six items.' }),
+      .min(2, { message: "`figures.items` must contain at least two items." })
+      .max(6, { message: "`figures.items` can contain at most six items." }),
   })
   .strict();
 ```
@@ -406,24 +423,25 @@ export const figuresSchema = z
 
 ```astro
 ---
-import CheckerboardDivider from '../../components/checkerboard-divider.astro';
+import CheckerboardDivider from "../../components/checkerboard-divider.astro";
 
 type Props = {
-  type: 'figures';
+  type: "figures";
   items: { value: string; label: string }[];
 };
 
 const { items } = Astro.props;
 ---
+
 <CheckerboardDivider />
-<section class="bg-foreground text-background py-16 px-6">
-  <div class="mx-auto max-w-7xl grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-    {items.map((item) => (
-      <div>
-        <div class="text-4xl md:text-5xl font-black">{item.value}</div>
-        <div class="text-lg font-semibold mt-2">{item.label}</div>
-      </div>
-    ))}
+<section class="bg-foreground px-6 py-16 text-background">
+  <div
+    class="mx-auto grid max-w-7xl grid-cols-2 gap-8 text-center md:grid-cols-4"
+  >
+    {items.map((item) => <div>
+      <div class="text-4xl font-black md:text-5xl">{item.value}</div>
+      <div class="mt-2 text-lg font-semibold">{item.label}</div>
+    </div>)}
   </div>
 </section>
 <CheckerboardDivider />
@@ -455,6 +473,7 @@ EOF
 ## Task 7: Implement the `card-grid` block
 
 **Files:**
+
 - Rewrite: `src/blocks/card-grid/schema.ts`
 - Rewrite: `src/blocks/card-grid/index.astro`
 
@@ -463,32 +482,40 @@ Yellow full-bleed section. Centered title, 3-up grid of icon cards (black bg). N
 - [ ] **Step 1: Rewrite `src/blocks/card-grid/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const cardGridSchema = z
   .object({
-    type: z.literal('card-grid'),
+    type: z.literal("card-grid"),
     title: z
-      .string({ message: '`card-grid.title` is required.' })
-      .min(1, { message: '`card-grid.title` must not be empty.' }),
+      .string({ message: "`card-grid.title` is required." })
+      .min(1, { message: "`card-grid.title` must not be empty." }),
     items: z
       .array(
         z
           .object({
             icon: z
-              .string({ message: '`card-grid.items[].icon` is required.' })
-              .min(1, { message: '`card-grid.items[].icon` must not be empty.' }),
+              .string({ message: "`card-grid.items[].icon` is required." })
+              .min(1, {
+                message: "`card-grid.items[].icon` must not be empty.",
+              }),
             title: z
-              .string({ message: '`card-grid.items[].title` is required.' })
-              .min(1, { message: '`card-grid.items[].title` must not be empty.' }),
+              .string({ message: "`card-grid.items[].title` is required." })
+              .min(1, {
+                message: "`card-grid.items[].title` must not be empty.",
+              }),
             description: z
-              .string({ message: '`card-grid.items[].description` is required.' })
-              .min(1, { message: '`card-grid.items[].description` must not be empty.' }),
+              .string({
+                message: "`card-grid.items[].description` is required.",
+              })
+              .min(1, {
+                message: "`card-grid.items[].description` must not be empty.",
+              }),
           })
           .strict(),
       )
-      .min(2, { message: '`card-grid.items` must contain at least two items.' })
-      .max(4, { message: '`card-grid.items` can contain at most four items.' }),
+      .min(2, { message: "`card-grid.items` must contain at least two items." })
+      .max(4, { message: "`card-grid.items` can contain at most four items." }),
   })
   .strict();
 ```
@@ -497,27 +524,28 @@ export const cardGridSchema = z
 
 ```astro
 ---
-import Lucide from '../../components/lucide.astro';
+import Lucide from "../../components/lucide.astro";
 
 type Props = {
-  type: 'card-grid';
+  type: "card-grid";
   title: string;
   items: { icon: string; title: string; description: string }[];
 };
 
 const { title, items } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <h2 class="text-5xl md:text-6xl font-black text-center mb-16">{title}</h2>
-    <div class="grid md:grid-cols-3 gap-8">
-      {items.map((item) => (
-        <article class="bg-foreground text-background p-8 border-4 border-foreground hover:border-background transition-colors">
-          <Lucide name={item.icon} class="w-16 h-16 mb-6" />
-          <h3 class="text-2xl font-black mb-4">{item.title}</h3>
-          <p class="text-lg font-medium opacity-90">{item.description}</p>
-        </article>
-      ))}
+    <h2 class="mb-16 text-center text-5xl font-black md:text-6xl">{title}</h2>
+    <div class="grid gap-8 md:grid-cols-3">
+      {items.map((item) => <article
+        class="border-4 border-foreground bg-foreground p-8 text-background transition-colors hover:border-background"
+      >
+        <Lucide name={item.icon} class="mb-6 h-16 w-16" />
+        <h3 class="mb-4 text-2xl font-black">{item.title}</h3>
+        <p class="text-lg font-medium opacity-90">{item.description}</p>
+      </article>)}
     </div>
   </div>
 </section>
@@ -549,6 +577,7 @@ EOF
 ## Task 8: Implement the `feature-strip` block
 
 **Files:**
+
 - Rewrite: `src/blocks/feature-strip/schema.ts`
 - Rewrite: `src/blocks/feature-strip/index.astro`
 
@@ -557,32 +586,45 @@ Black full-bleed section. Yellow heading, 4-up grid of yellow tiles with black t
 - [ ] **Step 1: Rewrite `src/blocks/feature-strip/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const featureStripSchema = z
   .object({
-    type: z.literal('feature-strip'),
+    type: z.literal("feature-strip"),
     title: z
-      .string({ message: '`feature-strip.title` is required.' })
-      .min(1, { message: '`feature-strip.title` must not be empty.' }),
+      .string({ message: "`feature-strip.title` is required." })
+      .min(1, { message: "`feature-strip.title` must not be empty." }),
     items: z
       .array(
         z
           .object({
             icon: z
-              .string({ message: '`feature-strip.items[].icon` is required.' })
-              .min(1, { message: '`feature-strip.items[].icon` must not be empty.' }),
+              .string({ message: "`feature-strip.items[].icon` is required." })
+              .min(1, {
+                message: "`feature-strip.items[].icon` must not be empty.",
+              }),
             title: z
-              .string({ message: '`feature-strip.items[].title` is required.' })
-              .min(1, { message: '`feature-strip.items[].title` must not be empty.' }),
+              .string({ message: "`feature-strip.items[].title` is required." })
+              .min(1, {
+                message: "`feature-strip.items[].title` must not be empty.",
+              }),
             description: z
-              .string({ message: '`feature-strip.items[].description` is required.' })
-              .min(1, { message: '`feature-strip.items[].description` must not be empty.' }),
+              .string({
+                message: "`feature-strip.items[].description` is required.",
+              })
+              .min(1, {
+                message:
+                  "`feature-strip.items[].description` must not be empty.",
+              }),
           })
           .strict(),
       )
-      .min(3, { message: '`feature-strip.items` must contain at least three items.' })
-      .max(6, { message: '`feature-strip.items` can contain at most six items.' }),
+      .min(3, {
+        message: "`feature-strip.items` must contain at least three items.",
+      })
+      .max(6, {
+        message: "`feature-strip.items` can contain at most six items.",
+      }),
   })
   .strict();
 ```
@@ -591,29 +633,30 @@ export const featureStripSchema = z
 
 ```astro
 ---
-import CheckerboardDivider from '../../components/checkerboard-divider.astro';
-import Lucide from '../../components/lucide.astro';
+import CheckerboardDivider from "../../components/checkerboard-divider.astro";
+import Lucide from "../../components/lucide.astro";
 
 type Props = {
-  type: 'feature-strip';
+  type: "feature-strip";
   title: string;
   items: { icon: string; title: string; description: string }[];
 };
 
 const { title, items } = Astro.props;
 ---
+
 <CheckerboardDivider />
-<section class="bg-foreground text-background py-20 px-6">
+<section class="bg-foreground px-6 py-20 text-background">
   <div class="mx-auto max-w-7xl">
-    <h2 class="text-5xl md:text-6xl font-black text-center mb-16">{title}</h2>
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {items.map((item) => (
-        <div class="bg-background text-foreground p-6 text-center">
-          <Lucide name={item.icon} class="w-12 h-12 mx-auto mb-4" />
-          <h3 class="text-xl font-black mb-2">{item.title}</h3>
-          <p class="font-semibold">{item.description}</p>
-        </div>
-      ))}
+    <h2 class="mb-16 text-center text-5xl font-black md:text-6xl">{title}</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {items.map((item) => <div
+        class="bg-background p-6 text-center text-foreground"
+      >
+        <Lucide name={item.icon} class="mx-auto mb-4 h-12 w-12" />
+        <h3 class="mb-2 text-xl font-black">{item.title}</h3>
+        <p class="font-semibold">{item.description}</p>
+      </div>)}
     </div>
   </div>
 </section>
@@ -646,6 +689,7 @@ EOF
 ## Task 9: Implement the `pricing` block
 
 **Files:**
+
 - Rewrite: `src/blocks/pricing/schema.ts`
 - Rewrite: `src/blocks/pricing/index.astro`
 
@@ -654,46 +698,63 @@ Yellow full-bleed section. Centered title, 3-up plan cards. One plan may set `fe
 - [ ] **Step 1: Rewrite `src/blocks/pricing/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
+import { z } from "astro:content";
 
 export const pricingSchema = z
   .object({
-    type: z.literal('pricing'),
+    type: z.literal("pricing"),
     title: z
-      .string({ message: '`pricing.title` is required.' })
-      .min(1, { message: '`pricing.title` must not be empty.' }),
+      .string({ message: "`pricing.title` is required." })
+      .min(1, { message: "`pricing.title` must not be empty." }),
     plans: z
       .array(
         z
           .object({
             name: z
-              .string({ message: '`pricing.plans[].name` is required.' })
-              .min(1, { message: '`pricing.plans[].name` must not be empty.' }),
+              .string({ message: "`pricing.plans[].name` is required." })
+              .min(1, { message: "`pricing.plans[].name` must not be empty." }),
             price: z
-              .string({ message: '`pricing.plans[].price` is required.' })
-              .min(1, { message: '`pricing.plans[].price` must not be empty.' }),
+              .string({ message: "`pricing.plans[].price` is required." })
+              .min(1, {
+                message: "`pricing.plans[].price` must not be empty.",
+              }),
             unit: z
-              .string({ message: '`pricing.plans[].unit` is required.' })
-              .min(1, { message: '`pricing.plans[].unit` must not be empty.' }),
+              .string({ message: "`pricing.plans[].unit` is required." })
+              .min(1, { message: "`pricing.plans[].unit` must not be empty." }),
             features: z
-              .array(z.string().min(1, { message: '`pricing.plans[].features[]` must not be empty.' }))
-              .min(1, { message: '`pricing.plans[].features` must contain at least one feature.' }),
+              .array(
+                z.string().min(1, {
+                  message: "`pricing.plans[].features[]` must not be empty.",
+                }),
+              )
+              .min(1, {
+                message:
+                  "`pricing.plans[].features` must contain at least one feature.",
+              }),
             featured: z.boolean().default(false),
             cta: z
               .object({
                 label: z
-                  .string({ message: '`pricing.plans[].cta.label` is required.' })
-                  .min(1, { message: '`pricing.plans[].cta.label` must not be empty.' }),
+                  .string({
+                    message: "`pricing.plans[].cta.label` is required.",
+                  })
+                  .min(1, {
+                    message: "`pricing.plans[].cta.label` must not be empty.",
+                  }),
                 href: z
-                  .string({ message: '`pricing.plans[].cta.href` is required.' })
-                  .min(1, { message: '`pricing.plans[].cta.href` must not be empty.' }),
+                  .string({
+                    message: "`pricing.plans[].cta.href` is required.",
+                  })
+                  .min(1, {
+                    message: "`pricing.plans[].cta.href` must not be empty.",
+                  }),
               })
               .strict(),
           })
           .strict(),
       )
-      .min(2, { message: '`pricing.plans` must contain at least two plans.' })
-      .max(4, { message: '`pricing.plans` can contain at most four plans.' }),
+      .min(2, { message: "`pricing.plans` must contain at least two plans." })
+      .max(4, { message: "`pricing.plans` can contain at most four plans." }),
   })
   .strict();
 ```
@@ -702,7 +763,7 @@ export const pricingSchema = z
 
 ```astro
 ---
-import Lucide from '../../components/lucide.astro';
+import Lucide from "../../components/lucide.astro";
 
 type Plan = {
   name: string;
@@ -714,50 +775,49 @@ type Plan = {
 };
 
 type Props = {
-  type: 'pricing';
+  type: "pricing";
   title: string;
   plans: Plan[];
 };
 
 const { title, plans } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <h2 class="text-5xl md:text-6xl font-black text-center mb-16">{title}</h2>
-    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-      {plans.map((plan) => (
-        <article
+    <h2 class="mb-16 text-center text-5xl font-black md:text-6xl">{title}</h2>
+    <div class="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
+      {plans.map((plan) => <article
+        class:list={[
+          "flex flex-col border-4 p-8 text-center",
+          plan.featured
+            ? "scale-105 border-background bg-foreground text-background"
+            : "border-foreground bg-secondary text-foreground",
+        ]}
+      >
+        <h3 class="mb-4 text-2xl font-black">{plan.name}</h3>
+        <div class="mb-2 text-5xl font-black">{plan.price}</div>
+        <div class="mb-6 text-lg font-bold opacity-80">{plan.unit}</div>
+        <ul class="mb-8 space-y-3 text-left">
+          {plan.features.map((feature) => <li
+            class="flex items-center font-semibold"
+          >
+            <Lucide name="star" class="mr-2 h-5 w-5 flex-shrink-0" />
+            {feature}
+          </li>)}
+        </ul>
+        <a
+          href={plan.cta.href}
           class:list={[
-            'p-8 text-center border-4 flex flex-col',
+            "mt-auto inline-flex w-full items-center justify-center py-6 text-lg font-bold transition-colors",
             plan.featured
-              ? 'bg-foreground text-background border-background scale-105'
-              : 'bg-secondary text-foreground border-foreground',
+              ? "bg-background text-foreground hover:bg-background/90"
+              : "bg-foreground text-background hover:bg-foreground/90",
           ]}
         >
-          <h3 class="text-2xl font-black mb-4">{plan.name}</h3>
-          <div class="text-5xl font-black mb-2">{plan.price}</div>
-          <div class="text-lg font-bold mb-6 opacity-80">{plan.unit}</div>
-          <ul class="space-y-3 mb-8 text-left">
-            {plan.features.map((feature) => (
-              <li class="flex items-center font-semibold">
-                <Lucide name="star" class="w-5 h-5 mr-2 flex-shrink-0" />
-                {feature}
-              </li>
-            ))}
-          </ul>
-          <a
-            href={plan.cta.href}
-            class:list={[
-              'mt-auto inline-flex items-center justify-center w-full font-bold text-lg py-6 transition-colors',
-              plan.featured
-                ? 'bg-background text-foreground hover:bg-background/90'
-                : 'bg-foreground text-background hover:bg-foreground/90',
-            ]}
-          >
-            {plan.cta.label}
-          </a>
-        </article>
-      ))}
+          {plan.cta.label}
+        </a>
+      </article>)}
     </div>
   </div>
 </section>
@@ -791,6 +851,7 @@ EOF
 ## Task 10: Implement the `cta-banner` block
 
 **Files:**
+
 - Rewrite: `src/blocks/cta-banner/schema.ts`
 - Rewrite: `src/blocks/cta-banner/index.astro`
 
@@ -799,22 +860,27 @@ Black full-bleed section. Yellow heading + body, 1–2 buttons. Emits dividers t
 - [ ] **Step 1: Rewrite `src/blocks/cta-banner/schema.ts`**
 
 ```ts
-import { z } from 'astro:content';
-import { buttonSchema } from '../_shared/button-schema';
+import { z } from "astro:content";
+
+import { buttonSchema } from "../_shared/button-schema";
 
 export const ctaBannerSchema = z
   .object({
-    type: z.literal('cta-banner'),
+    type: z.literal("cta-banner"),
     title: z
-      .string({ message: '`cta-banner.title` is required.' })
-      .min(1, { message: '`cta-banner.title` must not be empty.' }),
+      .string({ message: "`cta-banner.title` is required." })
+      .min(1, { message: "`cta-banner.title` must not be empty." }),
     text: z
-      .string({ message: '`cta-banner.text` is required.' })
-      .min(1, { message: '`cta-banner.text` must not be empty.' }),
+      .string({ message: "`cta-banner.text` is required." })
+      .min(1, { message: "`cta-banner.text` must not be empty." }),
     buttons: z
       .array(buttonSchema)
-      .min(1, { message: '`cta-banner.buttons` must contain at least one button.' })
-      .max(2, { message: '`cta-banner.buttons` can contain at most two buttons.' }),
+      .min(1, {
+        message: "`cta-banner.buttons` must contain at least one button.",
+      })
+      .max(2, {
+        message: "`cta-banner.buttons` can contain at most two buttons.",
+      }),
   })
   .strict();
 ```
@@ -823,43 +889,42 @@ export const ctaBannerSchema = z
 
 ```astro
 ---
-import CheckerboardDivider from '../../components/checkerboard-divider.astro';
-import Lucide from '../../components/lucide.astro';
+import CheckerboardDivider from "../../components/checkerboard-divider.astro";
+import Lucide from "../../components/lucide.astro";
 
 type Props = {
-  type: 'cta-banner';
+  type: "cta-banner";
   title: string;
   text: string;
   buttons: {
     label: string;
     href: string;
-    variant: 'filled' | 'outlined';
+    variant: "filled" | "outlined";
     icon?: string;
   }[];
 };
 
 const { title, text, buttons } = Astro.props;
 ---
+
 <CheckerboardDivider />
-<section class="bg-foreground text-background py-20 px-6">
+<section class="bg-foreground px-6 py-20 text-background">
   <div class="mx-auto max-w-4xl text-center">
-    <h2 class="text-5xl md:text-6xl font-black mb-6">{title}</h2>
-    <p class="text-xl font-semibold mb-10 opacity-90">{text}</p>
-    <div class="flex flex-col sm:flex-row gap-4 justify-center items-stretch">
-      {buttons.map((button) => (
-        <a
-          href={button.href}
-          class:list={[
-            'inline-flex items-center justify-center font-bold text-lg px-10 py-6 transition-colors',
-            button.variant === 'filled'
-              ? 'bg-background text-foreground hover:bg-background/90'
-              : 'border-4 border-background text-background hover:bg-background hover:text-foreground',
-          ]}
-        >
-          {button.icon && <Lucide name={button.icon} class="mr-2 w-5 h-5" />}
-          {button.label}
-        </a>
-      ))}
+    <h2 class="mb-6 text-5xl font-black md:text-6xl">{title}</h2>
+    <p class="mb-10 text-xl font-semibold opacity-90">{text}</p>
+    <div class="flex flex-col items-stretch justify-center gap-4 sm:flex-row">
+      {buttons.map((button) => <a
+        href={button.href}
+        class:list={[
+          "inline-flex items-center justify-center px-10 py-6 text-lg font-bold transition-colors",
+          button.variant === "filled"
+            ? "bg-background text-foreground hover:bg-background/90"
+            : "border-4 border-background text-background hover:bg-background hover:text-foreground",
+        ]}
+      >
+        {button.icon && <Lucide name={button.icon} class="mr-2 h-5 w-5" />}
+        {button.label}
+      </a>)}
     </div>
   </div>
 </section>
@@ -894,6 +959,7 @@ EOF
 ## Task 11: Build the `SiteNav` chrome component
 
 **Files:**
+
 - Create: `src/components/site-nav.astro`
 
 Replaces the inline nav inside `base-layout.astro`. HOTROD wordmark on the left, four nav links in the middle, "Book Now" yellow-on-black-inverted button on the right.
@@ -903,25 +969,28 @@ Replaces the inline nav inside `base-layout.astro`. HOTROD wordmark on the left,
 ```astro
 ---
 const links = [
-  { label: 'Services', href: '/services' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: "Services", href: "/services" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 ---
+
 <header class="bg-primary text-primary-foreground">
-  <nav class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4">
+  <nav
+    class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4"
+  >
     <a href="/" class="text-2xl font-black tracking-tight">HOTROD</a>
-    <ul class="hidden md:flex items-center gap-8 font-bold">
-      {links.map((link) => (
-        <li>
-          <a href={link.href} class="hover:underline underline-offset-4">{link.label}</a>
-        </li>
-      ))}
+    <ul class="hidden items-center gap-8 font-bold md:flex">
+      {links.map((link) => <li>
+        <a href={link.href} class="underline-offset-4 hover:underline"
+          >{link.label}</a
+        >
+      </li>)}
     </ul>
     <a
       href="/contact"
-      class="inline-flex items-center justify-center bg-primary-foreground text-primary font-bold px-4 py-2 hover:bg-primary-foreground/90 transition-colors"
+      class="inline-flex items-center justify-center bg-primary-foreground px-4 py-2 font-bold text-primary transition-colors hover:bg-primary-foreground/90"
     >
       Book Now
     </a>
@@ -953,6 +1022,7 @@ EOF
 ## Task 12: Build the `SiteFooter` chrome component
 
 **Files:**
+
 - Create: `src/components/site-footer.astro`
 
 Yellow footer with HOTROD wordmark, three legal/support links, and a "Hotrod is built by Roboto Studio." tagline.
@@ -962,32 +1032,34 @@ Yellow footer with HOTROD wordmark, three legal/support links, and a "Hotrod is 
 ```astro
 ---
 const links = [
-  { label: 'Privacy', href: '/legal/privacy' },
-  { label: 'Terms', href: '/legal/terms' },
-  { label: 'Support', href: '/support' },
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Support", href: "/support" },
 ];
 ---
-<footer class="bg-background text-foreground py-12 px-6">
+
+<footer class="bg-background px-6 py-12 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
       <a href="/" class="text-2xl font-black tracking-tight">HOTROD</a>
       <ul class="flex items-center gap-8 font-bold">
-        {links.map((link) => (
-          <li>
-            <a href={link.href} class="hover:underline underline-offset-4">{link.label}</a>
-          </li>
-        ))}
+        {links.map((link) => <li>
+          <a href={link.href} class="underline-offset-4 hover:underline"
+            >{link.label}</a
+          >
+        </li>)}
       </ul>
     </div>
-    <p class="mt-8 pt-8 border-t-4 border-foreground text-center font-semibold">
+    <p class="mt-8 border-t-4 border-foreground pt-8 text-center font-semibold">
       Hotrod is built by
-      {' '}
+      {" "}
       <a
         href="https://robotostudio.com"
         target="_blank"
         rel="noopener"
         class="underline underline-offset-4 hover:no-underline"
-      >Roboto Studio</a>.
+        >Roboto Studio</a
+      >.
     </p>
   </div>
 </footer>
@@ -1015,6 +1087,7 @@ EOF
 ## Task 13: Update `base-layout.astro` to wire chrome + add footer divider
 
 **Files:**
+
 - Modify: `src/layouts/base-layout.astro`
 
 Swap the inline `<header>` and `<footer>` for `<SiteNav>` and `<SiteFooter>`. Keep the existing `<CheckerboardDivider />` between header and `<slot />`. Add a new `<CheckerboardDivider />` below the footer.
@@ -1028,26 +1101,26 @@ Swap the inline `<header>` and `<footer>` for `<SiteNav>` and `<SiteFooter>`. Ke
 The full body region should read (keep `<head>` exactly as it is today):
 
 ```astro
-  <body class="min-h-screen bg-background text-foreground font-sans antialiased">
-    <SiteNav />
+<body class="min-h-screen bg-background font-sans text-foreground antialiased">
+  <SiteNav />
 
-    <CheckerboardDivider />
+  <CheckerboardDivider />
 
-    <main class="min-h-[60vh]">
-      <slot />
-    </main>
+  <main class="min-h-[60vh]">
+    <slot />
+  </main>
 
-    <SiteFooter />
+  <SiteFooter />
 
-    <CheckerboardDivider />
-  </body>
+  <CheckerboardDivider />
+</body>
 ```
 
 And update the imports at the top of the frontmatter to add:
 
 ```ts
-import SiteNav from '../components/site-nav.astro';
-import SiteFooter from '../components/site-footer.astro';
+import SiteFooter from "../components/site-footer.astro";
+import SiteNav from "../components/site-nav.astro";
 ```
 
 Remove the inline `<header>...<nav>` and `<footer>...</footer>` blocks entirely; their content has moved into the new components.
@@ -1083,6 +1156,7 @@ EOF
 ## Task 14: Drop `<PageSections>` and simplify the dispatcher
 
 **Files:**
+
 - Modify: `src/pages/[...slug].astro` — remove `<PageSections>` import + wrapper.
 - Delete: `src/components/page-sections.astro`
 
@@ -1094,16 +1168,16 @@ Replace the whole file with:
 
 ```astro
 ---
-import BaseLayout from '../layouts/base-layout.astro';
-import PageLayout from '../layouts/page-layout.astro';
-import { blockComponents } from '../blocks/registry';
-import { getPublishedPages } from '../lib/content';
-import { render } from 'astro:content';
+import BaseLayout from "../layouts/base-layout.astro";
+import PageLayout from "../layouts/page-layout.astro";
+import { blockComponents } from "../blocks/registry";
+import { getPublishedPages } from "../lib/content";
+import { render } from "astro:content";
 
 export async function getStaticPaths() {
   const pages = await getPublishedPages();
   return pages.map((entry) => ({
-    params: { slug: entry.id === 'index' ? undefined : entry.id },
+    params: { slug: entry.id === "index" ? undefined : entry.id },
     props: { entry },
   }));
 }
@@ -1113,31 +1187,31 @@ const { title, description, publishedAt, updatedAt, blocks } = entry.data;
 const { Content } = await render(entry);
 ---
 
-{
-  blocks ? (
-    <BaseLayout
-      title={title}
-      description={description}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      {blocks.map((block) => {
-        // see ROB-1993: registry lookup is total (satisfies clause).
-        const Component = blockComponents[block.type] as (_props: typeof block) => unknown;
-        return <Component {...block} />;
-      })}
-    </BaseLayout>
-  ) : (
-    <PageLayout
-      title={title}
-      description={description}
-      publishedAt={publishedAt}
-      updatedAt={updatedAt}
-    >
-      <Content />
-    </PageLayout>
-  )
-}
+{blocks ? (
+  <BaseLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    {blocks.map((block) => {
+      // see ROB-1993: registry lookup is total (satisfies clause).
+      const Component = blockComponents[block.type] as (
+        _props: typeof block,
+      ) => unknown;
+      return <Component {...block} />;
+    })}
+  </BaseLayout>
+) : (
+  <PageLayout
+    title={title}
+    description={description}
+    publishedAt={publishedAt}
+    updatedAt={updatedAt}
+  >
+    <Content />
+  </PageLayout>
+)}
 ```
 
 - [ ] **Step 2: Delete the file**
@@ -1178,6 +1252,7 @@ EOF
 ## Task 15: Migrate the homepage to block composition
 
 **Files:**
+
 - Rewrite: `src/content/pages/index.mdx`
 
 Replace the existing body-only homepage with the v0's full content as block frontmatter.
@@ -1332,6 +1407,7 @@ EOF
 ## Task 16: Add stub destination pages so nav links don't 404
 
 **Files:**
+
 - Create: `src/content/pages/services.mdx`
 - Create: `src/content/pages/pricing.mdx`
 - Create: `src/content/pages/contact.mdx`
@@ -1464,6 +1540,7 @@ EOF
 - [ ] **Step 3: Boot the dev server and smoke each route**
 
 Run `pnpm dev`. Visit each URL above and confirm:
+
 - `/` matches the v0 reference section-by-section (hero highlight, figures stats, services cards, features tiles, pricing with featured Express, cta-banner, footer tagline).
 - `/about` still renders the existing body-only MDX with the auto-h1 + prose styling (no regression).
 - `/services`, `/pricing`, `/contact` render their stub hero + cta-banner pairs with the new chrome.

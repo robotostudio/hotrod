@@ -47,6 +47,7 @@ The generated manifest file is gitignored (`src/generated/` was added to `.gitig
 ## Task 1: Operational setup — file new ticket, refresh env, install dependencies
 
 **Files:**
+
 - Modify: `package.json`, `pnpm-lock.yaml`
 
 This is one-time setup. Steps 1–3 interact with external systems (Linear, Vercel) and must be run by the user (or in an authenticated session); the dep install + commit are automatable.
@@ -125,6 +126,7 @@ Expected: clean commit on `main`.
 ## Task 2: Create the mux-manifest Astro integration
 
 **Files:**
+
 - Create: `src/integrations/mux-manifest.ts`
 - Create: `src/generated/mux-manifest.ts` (stub, gitignored)
 
@@ -135,10 +137,11 @@ Expected: clean commit on `main`.
 Create `src/integrations/mux-manifest.ts`:
 
 ```ts
-import type { AstroIntegration } from 'astro';
-import Mux from '@mux/mux-node';
-import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import Mux from "@mux/mux-node";
+import type { AstroIntegration } from "astro";
 
 interface MuxEntry {
   assetId: string;
@@ -148,16 +151,16 @@ interface MuxEntry {
   title: string | null;
 }
 
-const GENERATED_PATH = 'src/generated/mux-manifest.ts';
+const GENERATED_PATH = "src/generated/mux-manifest.ts";
 
 async function buildManifest(): Promise<Record<string, MuxEntry>> {
   const tokenId = process.env.MUX_TOKEN_ID;
   const tokenSecret = process.env.MUX_TOKEN_SECRET;
   if (!tokenId || !tokenSecret) {
     throw new Error(
-      'MUX_TOKEN_ID and MUX_TOKEN_SECRET must both be set. ' +
-        'Pull them with `vercel env pull .env.local --environment=production --yes` from the linked repo. ' +
-        'Without them, the Mux manifest cannot be built.',
+      "MUX_TOKEN_ID and MUX_TOKEN_SECRET must both be set. " +
+        "Pull them with `vercel env pull .env.local --environment=production --yes` from the linked repo. " +
+        "Without them, the Mux manifest cannot be built.",
     );
   }
 
@@ -166,15 +169,15 @@ async function buildManifest(): Promise<Record<string, MuxEntry>> {
 
   if (assets.length === 100) {
     console.warn(
-      '[mux-manifest] Hit the 100-asset page limit. ' +
-        'Pagination is not implemented in v1 — older assets may be missing from the manifest.',
+      "[mux-manifest] Hit the 100-asset page limit. " +
+        "Pagination is not implemented in v1 — older assets may be missing from the manifest.",
     );
   }
 
   const manifest: Record<string, MuxEntry> = {};
   for (const asset of assets) {
     for (const pb of asset.playback_ids ?? []) {
-      if (pb.policy !== 'public') continue;
+      if (pb.policy !== "public") continue;
       manifest[pb.id] = {
         assetId: asset.id,
         aspectRatio: asset.aspect_ratio ?? null,
@@ -187,7 +190,9 @@ async function buildManifest(): Promise<Record<string, MuxEntry>> {
   return manifest;
 }
 
-async function writeManifest(manifest: Record<string, MuxEntry>): Promise<void> {
+async function writeManifest(
+  manifest: Record<string, MuxEntry>,
+): Promise<void> {
   const sorted = Object.keys(manifest)
     .sort()
     .reduce<Record<string, MuxEntry>>((acc, k) => {
@@ -201,16 +206,16 @@ export const MUX_MANIFEST = ${JSON.stringify(sorted, null, 2)} as const;
 export type MuxManifestKey = keyof typeof MUX_MANIFEST;
 `;
 
-  await mkdir('src/generated', { recursive: true });
-  await writeFile(resolve(GENERATED_PATH), body, 'utf8');
+  await mkdir("src/generated", { recursive: true });
+  await writeFile(resolve(GENERATED_PATH), body, "utf8");
 }
 
 export function muxManifest(): AstroIntegration {
   return {
-    name: 'hotrod-mux-manifest',
+    name: "hotrod-mux-manifest",
     hooks: {
-      'astro:config:setup': async ({ logger }) => {
-        logger.info('Building Mux manifest...');
+      "astro:config:setup": async ({ logger }) => {
+        logger.info("Building Mux manifest...");
         const manifest = await buildManifest();
         await writeManifest(manifest);
         logger.info(
@@ -223,6 +228,7 @@ export function muxManifest(): AstroIntegration {
 ```
 
 Notes baked into this file:
+
 - Keys (playback IDs) are sorted before write — deterministic output for clean diffs even though the file is gitignored.
 - Empty Mux environment writes `{}` — succeeds, doesn't throw.
 - Signed playback IDs are silently skipped (filtered by `policy !== 'public'`).
@@ -272,6 +278,7 @@ Note: the seeded `src/generated/mux-manifest.ts` is gitignored — it won't appe
 ## Task 3: Wire the integration into `astro.config.mjs`
 
 **Files:**
+
 - Modify: `astro.config.mjs`
 
 - [ ] **Step 1: Read the current `astro.config.mjs`**
@@ -301,12 +308,14 @@ No `image.remotePatterns` change — Mux serves video directly through `<mux-pla
 Run: `pnpm astro check`
 
 Expected output includes:
+
 - `[blob-manifest] Building Blob manifest...` (still works)
 - `[mux-manifest] Building Mux manifest...`
 - `[mux-manifest] Mux manifest written: N public playback IDs.` (N may be 0 if no public assets yet)
 - `0 errors, 0 warnings.`
 
 If the integration errors out:
+
 - `MUX_TOKEN_ID and MUX_TOKEN_SECRET must both be set` → re-run `vercel env pull .env.local --environment=production --yes` and verify both keys are present.
 - Mux API auth error → check the Mux dashboard's Access Tokens panel; the token may have been revoked or scoped without `read` permission on Video.
 - Network error → check internet; check `@mux/mux-node`'s install in `node_modules`.
@@ -341,6 +350,7 @@ EOF
 ## Task 4: Create the shared `mux-video-schema.ts`
 
 **Files:**
+
 - Create: `src/blocks/_shared/mux-video-schema.ts`
 
 - [ ] **Step 1: Create the schema file**
@@ -348,20 +358,21 @@ EOF
 Create `src/blocks/_shared/mux-video-schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
-import { MUX_MANIFEST } from '../../generated/mux-manifest';
+import { z } from "astro:content";
+
+import { MUX_MANIFEST } from "../../generated/mux-manifest";
 
 function suggestNearby(badId: string): string {
   const known = Object.keys(MUX_MANIFEST);
-  if (known.length === 0) return '(none — manifest is empty)';
-  return known.slice(0, 3).join(', ');
+  if (known.length === 0) return "(none — manifest is empty)";
+  return known.slice(0, 3).join(", ");
 }
 
 export const muxVideoSchema = z
   .object({
     playbackId: z
-      .string({ message: 'Video `playbackId` is required.' })
-      .min(1, { message: 'Video `playbackId` must not be empty.' })
+      .string({ message: "Video `playbackId` is required." })
+      .min(1, { message: "Video `playbackId` must not be empty." })
       .superRefine((id, ctx) => {
         if (!(id in MUX_MANIFEST)) {
           ctx.addIssue({
@@ -374,8 +385,8 @@ export const muxVideoSchema = z
         }
       }),
     title: z
-      .string({ message: 'Video `title` is required.' })
-      .min(1, { message: 'Video `title` must not be empty.' }),
+      .string({ message: "Video `title` is required." })
+      .min(1, { message: "Video `title` must not be empty." }),
   })
   .strict();
 
@@ -386,6 +397,7 @@ export type MuxVideo = {
 ```
 
 Notes:
+
 - Imports `MUX_MANIFEST` from the generated file. The generated file always exists (Task 2 seeded the stub; Astro keeps it fresh).
 - `suggestNearby` returns the first three known playback IDs — playback IDs are opaque random strings, so prefix matching adds no value. The hint exists only so the message is non-empty when the manifest has content.
 - Astro 6 ships Zod 4: `.refine(predicate, fnReturningParams)` is Zod-3 syntax and doesn't compile here. `.superRefine` is the Zod-4-compatible way to reference the bad input value inside the error message.
@@ -419,6 +431,7 @@ EOF
 ## Task 5: Create the `<MuxVideo>` component
 
 **Files:**
+
 - Create: `src/components/mux-video.astro`
 
 - [ ] **Step 1: Create the component**
@@ -427,7 +440,7 @@ Create `src/components/mux-video.astro`:
 
 ```astro
 ---
-import { MUX_MANIFEST } from '../generated/mux-manifest';
+import { MUX_MANIFEST } from "../generated/mux-manifest";
 
 interface Props {
   video: { playbackId: string; title: string };
@@ -442,9 +455,10 @@ if (!entry) {
       `This is a bug — the Zod schema should have caught this before render.`,
   );
 }
-const aspect = entry.aspectRatio ?? '16:9';
-const aspectCss = aspect.replace(':', '/');
+const aspect = entry.aspectRatio ?? "16:9";
+const aspectCss = aspect.replace(":", "/");
 ---
+
 <mux-player
   playback-id={video.playbackId}
   metadata-video-title={video.title}
@@ -454,11 +468,12 @@ const aspectCss = aspect.replace(':', '/');
 ></mux-player>
 
 <script>
-  import '@mux/mux-player';
+  import "@mux/mux-player";
 </script>
 ```
 
 Notes:
+
 - The `<script>` tag without `is:inline` is bundled and hoisted by Astro across pages that use this component — the web-component registration runs once per page load.
 - `style` uses inline CSS rather than Tailwind classes for `aspect-ratio` because the value is dynamic (read from the manifest).
 - `stream-type="on-demand"` is hardcoded; live streaming is out of scope for v1.
@@ -492,6 +507,7 @@ EOF
 ## Task 6: Create the `video-feature` block schema
 
 **Files:**
+
 - Create: `src/blocks/video-feature/schema.ts`
 
 - [ ] **Step 1: Create the schema file**
@@ -499,53 +515,60 @@ EOF
 Create `src/blocks/video-feature/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
-import { muxVideoSchema } from '../_shared/mux-video-schema';
+import { z } from "astro:content";
+
+import { muxVideoSchema } from "../_shared/mux-video-schema";
 
 const badgeSchema = z
   .object({
     value: z
-      .string({ message: '`video-feature.badges[].value` is required.' })
-      .min(1, { message: '`video-feature.badges[].value` must not be empty.' }),
+      .string({ message: "`video-feature.badges[].value` is required." })
+      .min(1, { message: "`video-feature.badges[].value` must not be empty." }),
     label: z
-      .string({ message: '`video-feature.badges[].label` is required.' })
-      .min(1, { message: '`video-feature.badges[].label` must not be empty.' }),
+      .string({ message: "`video-feature.badges[].label` is required." })
+      .min(1, { message: "`video-feature.badges[].label` must not be empty." }),
   })
   .strict();
 
 const tileSchema = z
   .object({
     icon: z
-      .string({ message: '`video-feature.tiles[].icon` is required.' })
-      .min(1, { message: '`video-feature.tiles[].icon` must not be empty.' }),
+      .string({ message: "`video-feature.tiles[].icon` is required." })
+      .min(1, { message: "`video-feature.tiles[].icon` must not be empty." }),
     label: z
-      .string({ message: '`video-feature.tiles[].label` is required.' })
-      .min(1, { message: '`video-feature.tiles[].label` must not be empty.' }),
+      .string({ message: "`video-feature.tiles[].label` is required." })
+      .min(1, { message: "`video-feature.tiles[].label` must not be empty." }),
   })
   .strict();
 
 export const videoFeatureSchema = z
   .object({
-    type: z.literal('video-feature'),
+    type: z.literal("video-feature"),
     heading: z
-      .string({ message: '`video-feature.heading` is required.' })
-      .min(1, { message: '`video-feature.heading` must not be empty.' }),
+      .string({ message: "`video-feature.heading` is required." })
+      .min(1, { message: "`video-feature.heading` must not be empty." }),
     body: z
-      .string({ message: '`video-feature.body` is required.' })
-      .min(1, { message: '`video-feature.body` must not be empty.' }),
+      .string({ message: "`video-feature.body` is required." })
+      .min(1, { message: "`video-feature.body` must not be empty." }),
     video: muxVideoSchema,
-    badges: z
-      .array(badgeSchema)
-      .max(2, { message: '`video-feature.badges` can contain at most two badges (top-left, bottom-right).' }),
+    badges: z.array(badgeSchema).max(2, {
+      message:
+        "`video-feature.badges` can contain at most two badges (top-left, bottom-right).",
+    }),
     tiles: z
       .array(tileSchema)
-      .min(2, { message: '`video-feature.tiles` must contain at least two tiles.' })
-      .max(4, { message: '`video-feature.tiles` can contain at most four tiles.' }),
+      .min(2, {
+        message: "`video-feature.tiles` must contain at least two tiles.",
+      })
+      .max(4, {
+        message: "`video-feature.tiles` can contain at most four tiles.",
+      }),
   })
   .strict();
 ```
 
 Notes:
+
 - `badges` has no `.min()` — empty array is allowed (the block renders the video without corner overlays).
 - `tiles` is `.min(2).max(4)` — bracketing the v0 design's flexibility range.
 - Top-level field naming (`heading`, `body`) mirrors `image-feature` for consistency.
@@ -577,6 +600,7 @@ EOF
 ## Task 7: Create the `video-feature` block component
 
 **Files:**
+
 - Create: `src/blocks/video-feature/index.astro`
 
 - [ ] **Step 1: Create the component**
@@ -585,12 +609,12 @@ Create `src/blocks/video-feature/index.astro`:
 
 ```astro
 ---
-import { Icon } from 'astro-icon/components';
-import MuxVideo from '../../components/mux-video.astro';
-import CheckerboardDivider from '../../components/checkerboard-divider.astro';
+import { Icon } from "astro-icon/components";
+import MuxVideo from "../../components/mux-video.astro";
+import CheckerboardDivider from "../../components/checkerboard-divider.astro";
 
 type Props = {
-  type: 'video-feature';
+  type: "video-feature";
   heading: string;
   body: string;
   video: { playbackId: string; title: string };
@@ -603,43 +627,52 @@ const topLeft = badges[0];
 const bottomRight = badges[1];
 const tileCols =
   tiles.length === 2
-    ? 'md:grid-cols-2'
+    ? "md:grid-cols-2"
     : tiles.length === 3
-      ? 'md:grid-cols-3'
-      : 'md:grid-cols-4';
+      ? "md:grid-cols-3"
+      : "md:grid-cols-4";
 ---
+
 <CheckerboardDivider />
-<section class="bg-foreground text-background py-20 px-6">
+<section class="bg-foreground px-6 py-20 text-background">
   <div class="mx-auto max-w-5xl">
-    <h2 class="text-center text-4xl md:text-5xl font-black mb-4">{heading}</h2>
-    <p class="text-center text-lg md:text-xl font-semibold opacity-80 mb-12 max-w-2xl mx-auto">{body}</p>
+    <h2 class="mb-4 text-center text-4xl font-black md:text-5xl">{heading}</h2>
+    <p
+      class="mx-auto mb-12 max-w-2xl text-center text-lg font-semibold opacity-80 md:text-xl"
+    >
+      {body}
+    </p>
 
     <div class="relative">
-      <div class="aspect-video border-8 border-background overflow-hidden">
-        <MuxVideo video={video} class="block w-full h-full" />
+      <div class="aspect-video overflow-hidden border-8 border-background">
+        <MuxVideo video={video} class="block h-full w-full" />
       </div>
 
-      {topLeft && (
-        <div class="absolute -top-6 -left-6 bg-background text-foreground px-5 py-3 hidden md:block">
-          <div class="text-3xl font-black leading-none">{topLeft.value}</div>
-          <div class="text-xs font-bold uppercase tracking-wide">{topLeft.label}</div>
+      {topLeft && <div
+        class="absolute -top-6 -left-6 hidden bg-background px-5 py-3 text-foreground md:block"
+      >
+        <div class="text-3xl leading-none font-black">{topLeft.value}</div>
+        <div class="text-xs font-bold tracking-wide uppercase">
+          {topLeft.label}
         </div>
-      )}
-      {bottomRight && (
-        <div class="absolute -bottom-6 -right-6 bg-background text-foreground px-5 py-3 hidden md:block">
-          <div class="text-3xl font-black leading-none">{bottomRight.value}</div>
-          <div class="text-xs font-bold uppercase tracking-wide">{bottomRight.label}</div>
+      </div>}
+      {bottomRight && <div
+        class="absolute -right-6 -bottom-6 hidden bg-background px-5 py-3 text-foreground md:block"
+      >
+        <div class="text-3xl leading-none font-black">{bottomRight.value}</div>
+        <div class="text-xs font-bold tracking-wide uppercase">
+          {bottomRight.label}
         </div>
-      )}
+      </div>}
     </div>
 
-    <div class={`grid grid-cols-2 ${tileCols} gap-4 mt-16`}>
-      {tiles.map((tile) => (
-        <div class="bg-background text-foreground flex items-center gap-3 p-4">
-          <Icon name={`lucide:${tile.icon}`} class="size-5 shrink-0" />
-          <span class="font-bold text-sm">{tile.label}</span>
-        </div>
-      ))}
+    <div class={`grid grid-cols-2 ${tileCols} mt-16 gap-4`}>
+      {tiles.map((tile) => <div
+        class="flex items-center gap-3 bg-background p-4 text-foreground"
+      >
+        <Icon name={`lucide:${tile.icon}`} class="size-5 shrink-0" />
+        <span class="text-sm font-bold">{tile.label}</span>
+      </div>)}
     </div>
   </div>
 </section>
@@ -647,6 +680,7 @@ const tileCols =
 ```
 
 Notes:
+
 - Black-bg block → owns checkerboard dividers at the top + bottom of its own markup (project rule).
 - Yellow border around the video uses `border-8 border-background` — on this black-bg section, `bg-background` resolves to yellow.
 - Corner badges are `hidden md:block`: on mobile they overhang the viewport edge and look bad. Acceptable since they're decorative.
@@ -681,6 +715,7 @@ EOF
 ## Task 8: Register video-feature in the block registry
 
 **Files:**
+
 - Modify: `src/blocks/registry.ts`
 
 - [ ] **Step 1: Read the current `registry.ts`**
@@ -692,8 +727,8 @@ Confirm the current shape — two const maps (`blockSchemas` and `blockComponent
 Add two new imports near the existing block imports:
 
 ```ts
-import { videoFeatureSchema } from './video-feature/schema';
-import VideoFeatureComponent from './video-feature/index.astro';
+import VideoFeatureComponent from "./video-feature/index.astro";
+import { videoFeatureSchema } from "./video-feature/schema";
 ```
 
 Then add the new entries to both maps, after `'image-feature'`:
@@ -750,6 +785,7 @@ EOF
 ## Task 9: Upload the seed Mux video and add the block instance to the homepage
 
 **Files:**
+
 - Modify: `src/content/pages/index.mdx`
 
 - [ ] **Step 1: Upload a short demo video to Mux (user-run)**
@@ -779,26 +815,26 @@ The new playback ID should appear in the output.
 Read the file. Locate the `image-feature` block (currently at position 5, between `feature-strip` and `pricing`). Insert the new `video-feature` block immediately after `image-feature` and before `pricing`:
 
 ```yaml
-  - type: video-feature
-    heading: "SEE US IN ACTION"
-    body: "Watch Hotrod ship a real page in under sixty seconds — from prompt to compiled MDX to deployed preview."
-    video:
-      playbackId: "REPLACE_WITH_REAL_PLAYBACK_ID"
-      title: "Hotrod demo: prompt to production"
-    badges:
-      - value: "60s"
-        label: "PROMPT TO PROD"
-      - value: "0"
-        label: "MANUAL CODE"
-    tiles:
-      - icon: zap
-        label: "STRICT ZOD"
-      - icon: shield
-        label: "LOUD ERRORS"
-      - icon: car
-        label: "MUX + BLOB"
-      - icon: star
-        label: "AGENT-FIRST"
+- type: video-feature
+  heading: "SEE US IN ACTION"
+  body: "Watch Hotrod ship a real page in under sixty seconds — from prompt to compiled MDX to deployed preview."
+  video:
+    playbackId: "REPLACE_WITH_REAL_PLAYBACK_ID"
+    title: "Hotrod demo: prompt to production"
+  badges:
+    - value: "60s"
+      label: "PROMPT TO PROD"
+    - value: "0"
+      label: "MANUAL CODE"
+  tiles:
+    - icon: zap
+      label: "STRICT ZOD"
+    - icon: shield
+      label: "LOUD ERRORS"
+    - icon: car
+      label: "MUX + BLOB"
+    - icon: star
+      label: "AGENT-FIRST"
 ```
 
 Replace `REPLACE_WITH_REAL_PLAYBACK_ID` with the actual playback ID from Step 1.

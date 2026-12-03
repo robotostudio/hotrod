@@ -7,6 +7,7 @@ tags:
   - "typesafety"
   - "pagebuilder"
 ---
+
 import PostCTA from '../../components/post-cta.astro';
 
 If you've ever inherited a page-builder, you know the smell. The first three blocks are beautifully typed. The fourth one accepts a `data: any` prop "for now." The fifth one is a copy-paste of the fourth with one field renamed. By block fifteen the schema is a `Record<string, unknown>`, every component starts with `// @ts-expect-error`, and the only person who knows what the CMS will actually send is the developer who left two months ago.
@@ -34,11 +35,11 @@ This is the property that makes the system scale. Adding a block doesn't loosen 
 
 ## Rule 3: no load-bearing optionals
 
-We have a memory pinned in the project that says: *strict Zod schemas, no load-bearing optionals, loud build-time failures over silent fallbacks.* That's not aesthetic preference — it's what keeps the page-builder from rotting.
+We have a memory pinned in the project that says: _strict Zod schemas, no load-bearing optionals, loud build-time failures over silent fallbacks._ That's not aesthetic preference — it's what keeps the page-builder from rotting.
 
 The temptation, every single time you add a new block, is to mark fields optional "for flexibility." The hero's `subtitle` is optional. The card grid's `cta` is optional. The pricing block's `featuredIndex` is optional. Six months later, the component is a maze of `?.` chains and "what if this is undefined" branches, and nobody can tell which field is genuinely optional and which one is "we just didn't fill it in yet."
 
-Hotrod's rule: if rendering the block correctly *requires* the field, the field is required. If it really is optional (an avatar image, a secondary link), it's optional and the component has a defined behaviour for its absence. There is no third state.
+Hotrod's rule: if rendering the block correctly _requires_ the field, the field is required. If it really is optional (an avatar image, a secondary link), it's optional and the component has a defined behaviour for its absence. There is no third state.
 
 The same rule applies to the content collections themselves. The blog schema declares `title`, `description`, `publishedAt`, and `author` as required. Forget one, and the build refuses to start with an error that names the file. The site never serves a post with a missing title because the build that would have produced it never finished.
 

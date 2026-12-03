@@ -19,6 +19,7 @@
 ## Task 1: Wire the fonts integration into `astro.config.mjs`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/astro.config.mjs`
 
 - [ ] **Step 1: Read the current config**
@@ -26,15 +27,15 @@
 Current contents:
 
 ```js
+import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
 // @ts-check
-import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  output: "static",
   adapter: vercel({
     imageService: true,
   }),
@@ -50,15 +51,15 @@ export default defineConfig({
 Write the entire file as:
 
 ```js
+import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, fontProviders } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  output: "static",
   adapter: vercel({
     imageService: true,
   }),
@@ -69,15 +70,15 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Geist',
-      cssVariable: '--font-sans',
-      weights: ['400', '500', '600', '700', '800', '900'],
+      name: "Geist",
+      cssVariable: "--font-sans",
+      weights: ["400", "500", "600", "700", "800", "900"],
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'Geist Mono',
-      cssVariable: '--font-mono',
-      weights: ['400', '500', '700'],
+      name: "Geist Mono",
+      cssVariable: "--font-mono",
+      weights: ["400", "500", "700"],
     },
   ],
 });
@@ -121,6 +122,7 @@ EOF
 ## Task 2: Replace `src/styles/global.css` with the token system
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/styles/global.css`
 
 - [ ] **Step 1: Read the current file**
@@ -144,17 +146,17 @@ Replace the entire file with:
 
 :root {
   /* Palette — yellow-cab brand */
-  --background: #FFD700;
+  --background: #ffd700;
   --foreground: #000000;
-  --card: #FFEB3B;
+  --card: #ffeb3b;
   --card-foreground: #000000;
   --primary: #000000;
-  --primary-foreground: #FFD700;
-  --secondary: #FFC107;
+  --primary-foreground: #ffd700;
+  --secondary: #ffc107;
   --secondary-foreground: #000000;
-  --muted: #F5D000;
+  --muted: #f5d000;
   --muted-foreground: #333333;
-  --accent: #FFEB3B;
+  --accent: #ffeb3b;
   --accent-foreground: #000000;
   --border: #000000;
 
@@ -188,7 +190,7 @@ Replace the entire file with:
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   /*
@@ -218,6 +220,7 @@ Replace the entire file with:
 ```
 
 Notes for the implementer:
+
 - The `--font-sans: var(--font-sans)` line on the left of `@theme inline` is **deliberate**, not a typo. The Astro fonts integration sets `--font-sans` on `:root`; the `@theme inline` block reads that value and exposes it to Tailwind so utilities like `font-sans` resolve correctly.
 - The `<Font />` component (added to `base-layout.astro` in Task 4) is what actually wires the integration to the page.
 - The prose overrides cover both light and dark slots (the typography plugin still uses both internally).
@@ -256,6 +259,7 @@ EOF
 ## Task 3: Create `src/components/checkerboard-divider.astro`
 
 **Files:**
+
 - Create: `/Users/jono/dev/hotrod/src/components/checkerboard-divider.astro`
 
 - [ ] **Step 1: Create the file**
@@ -270,7 +274,7 @@ interface Props {
   class?: string;
 }
 
-const { rows = 2, squareSize = 28, class: className = '' } = Astro.props;
+const { rows = 2, squareSize = 28, class: className = "" } = Astro.props;
 
 const height = rows * squareSize;
 const tileSize = squareSize * 2;
@@ -278,7 +282,7 @@ const halfSize = squareSize;
 ---
 
 <div
-  class:list={['w-full', className]}
+  class:list={["w-full", className]}
   style={`
     height: ${height}px;
     background-color: var(--background);
@@ -323,6 +327,7 @@ EOF
 ## Task 4: Rewrite `src/layouts/base-layout.astro`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/layouts/base-layout.astro`
 
 This is the load-bearing visual change. All four layouts wrap this one.
@@ -333,12 +338,12 @@ Current contents (for reference — full replacement happens in Step 2):
 
 ```astro
 ---
-import '../styles/global.css';
+import "../styles/global.css";
 
 type Props = {
   title: string;
   description: string;
-  type?: 'website' | 'article';
+  type?: "website" | "article";
   publishedAt?: Date;
   updatedAt?: Date;
 };
@@ -346,7 +351,7 @@ type Props = {
 const {
   title,
   description,
-  type = 'website',
+  type = "website",
   publishedAt,
   updatedAt,
 } = Astro.props;
@@ -365,11 +370,17 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
-    {type === 'article' && publishedAt && (
-      <meta property="article:published_time" content={publishedAt.toISOString()} />
+    {type === "article" && publishedAt && (
+      <meta
+        property="article:published_time"
+        content={publishedAt.toISOString()}
+      />
     )}
-    {type === 'article' && updatedAt && (
-      <meta property="article:modified_time" content={updatedAt.toISOString()} />
+    {type === "article" && updatedAt && (
+      <meta
+        property="article:modified_time"
+        content={updatedAt.toISOString()}
+      />
     )}
   </head>
   <body class="min-h-screen bg-white text-slate-900 antialiased">
@@ -377,7 +388,9 @@ const {
       <nav class="mx-auto flex max-w-3xl items-center gap-6 px-4 py-4 text-sm">
         <a href="/" class="font-semibold">Hotrod</a>
         <a href="/blog" class="text-slate-600 hover:text-slate-900">Blog</a>
-        <a href="/authors" class="text-slate-600 hover:text-slate-900">Authors</a>
+        <a href="/authors" class="text-slate-600 hover:text-slate-900"
+          >Authors</a
+        >
       </nav>
     </header>
     <main class="mx-auto max-w-3xl px-4 py-12">
@@ -396,14 +409,14 @@ Write the file as:
 
 ```astro
 ---
-import '../styles/global.css';
-import { Font } from 'astro:assets';
-import CheckerboardDivider from '../components/checkerboard-divider.astro';
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import CheckerboardDivider from "../components/checkerboard-divider.astro";
 
 type Props = {
   title: string;
   description: string;
-  type?: 'website' | 'article';
+  type?: "website" | "article";
   publishedAt?: Date;
   updatedAt?: Date;
 };
@@ -411,7 +424,7 @@ type Props = {
 const {
   title,
   description,
-  type = 'website',
+  type = "website",
   publishedAt,
   updatedAt,
 } = Astro.props;
@@ -432,20 +445,32 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
-    {type === 'article' && publishedAt && (
-      <meta property="article:published_time" content={publishedAt.toISOString()} />
+    {type === "article" && publishedAt && (
+      <meta
+        property="article:published_time"
+        content={publishedAt.toISOString()}
+      />
     )}
-    {type === 'article' && updatedAt && (
-      <meta property="article:modified_time" content={updatedAt.toISOString()} />
+    {type === "article" && updatedAt && (
+      <meta
+        property="article:modified_time"
+        content={updatedAt.toISOString()}
+      />
     )}
   </head>
-  <body class="min-h-screen bg-background text-foreground font-sans antialiased">
+  <body
+    class="min-h-screen bg-background font-sans text-foreground antialiased"
+  >
     <header class="bg-primary text-primary-foreground">
-      <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <nav
+        class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4"
+      >
         <a href="/" class="text-2xl font-black tracking-tight">HOTROD</a>
         <div class="flex items-center gap-8 font-bold">
-          <a href="/blog" class="hover:underline underline-offset-4">Blog</a>
-          <a href="/authors" class="hover:underline underline-offset-4">Authors</a>
+          <a href="/blog" class="underline-offset-4 hover:underline">Blog</a>
+          <a href="/authors" class="underline-offset-4 hover:underline"
+            >Authors</a
+          >
         </div>
       </nav>
     </header>
@@ -456,7 +481,9 @@ const {
       <slot />
     </main>
 
-    <footer class="bg-primary text-primary-foreground text-center py-6 font-bold">
+    <footer
+      class="bg-primary py-6 text-center font-bold text-primary-foreground"
+    >
       Built with Hotrod.
     </footer>
   </body>
@@ -464,6 +491,7 @@ const {
 ```
 
 What changed:
+
 - New imports: `Font` from `astro:assets`, `CheckerboardDivider` from the new component.
 - `<head>` adds two `<Font cssVariable="...">` tags (sans is preloaded, mono is not — mono is rare on chrome and preloading it would waste bytes).
 - `<body>` switches from `bg-white text-slate-900` to `bg-background text-foreground font-sans`.
@@ -499,6 +527,7 @@ Run in another terminal (or use the Playwright MCP):
 Expected: `HTTP/1.1 200 OK`.
 
 Then (via Playwright MCP), navigate to `http://localhost:4321/`. Confirm:
+
 - Yellow page background.
 - Black header strip at top.
 - "HOTROD" wordmark left, "Blog" + "Authors" right, both in Geist (or Geist's variable fallback while loading).
@@ -530,6 +559,7 @@ EOF
 ## Task 5: Update `src/layouts/page-layout.astro`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/layouts/page-layout.astro`
 
 - [ ] **Step 1: Read the current file**
@@ -538,7 +568,7 @@ Current contents:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
+import BaseLayout from "./base-layout.astro";
 
 type Props = {
   title: string;
@@ -569,7 +599,7 @@ Write the file as:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
+import BaseLayout from "./base-layout.astro";
 
 type Props = {
   title: string;
@@ -587,7 +617,7 @@ const { title, description, publishedAt, updatedAt } = Astro.props;
   publishedAt={publishedAt}
   updatedAt={updatedAt}
 >
-  <article class="prose mx-auto max-w-3xl px-6 py-12">
+  <article class="mx-auto prose max-w-3xl px-6 py-12">
     <h1>{title}</h1>
     <slot />
   </article>
@@ -595,6 +625,7 @@ const { title, description, publishedAt, updatedAt } = Astro.props;
 ```
 
 What changed:
+
 - `prose prose-slate` → `prose` (palette comes from the prose overrides in `global.css`; the slate variant is wrong for yellow).
 - Added `mx-auto max-w-3xl px-6 py-12` — container responsibility moved out of `base-layout`'s `<main>` to here.
 
@@ -624,6 +655,7 @@ EOF
 ## Task 6: Update `src/layouts/post-layout.astro`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/layouts/post-layout.astro`
 
 - [ ] **Step 1: Read the current file**
@@ -632,16 +664,16 @@ Current contents:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
-import PostMeta from '../components/post-meta.astro';
-import type { CollectionEntry } from 'astro:content';
+import BaseLayout from "./base-layout.astro";
+import PostMeta from "../components/post-meta.astro";
+import type { CollectionEntry } from "astro:content";
 
 type Props = {
   title: string;
   description: string;
   publishedAt: Date;
   updatedAt?: Date;
-  author: CollectionEntry<'authors'>;
+  author: CollectionEntry<"authors">;
 };
 
 const { title, description, publishedAt, updatedAt, author } = Astro.props;
@@ -671,16 +703,16 @@ Write the file as:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
-import PostMeta from '../components/post-meta.astro';
-import type { CollectionEntry } from 'astro:content';
+import BaseLayout from "./base-layout.astro";
+import PostMeta from "../components/post-meta.astro";
+import type { CollectionEntry } from "astro:content";
 
 type Props = {
   title: string;
   description: string;
   publishedAt: Date;
   updatedAt?: Date;
-  author: CollectionEntry<'authors'>;
+  author: CollectionEntry<"authors">;
 };
 
 const { title, description, publishedAt, updatedAt, author } = Astro.props;
@@ -693,7 +725,7 @@ const { title, description, publishedAt, updatedAt, author } = Astro.props;
   publishedAt={publishedAt}
   updatedAt={updatedAt}
 >
-  <article class="prose mx-auto max-w-3xl px-6 py-12">
+  <article class="mx-auto prose max-w-3xl px-6 py-12">
     <h1>{title}</h1>
     <PostMeta publishedAt={publishedAt} updatedAt={updatedAt} />
     <p class="text-sm font-semibold">
@@ -705,6 +737,7 @@ const { title, description, publishedAt, updatedAt, author } = Astro.props;
 ```
 
 What changed:
+
 - `prose prose-slate` → `prose mx-auto max-w-3xl px-6 py-12` (same pattern as page layout).
 - Byline `text-slate-500` → `font-semibold` (no color override; inherits foreground black for legibility on yellow).
 
@@ -734,6 +767,7 @@ EOF
 ## Task 7: Update `src/layouts/author-layout.astro`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/layouts/author-layout.astro`
 
 - [ ] **Step 1: Read the current file**
@@ -742,12 +776,12 @@ Current contents:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
-import type { CollectionEntry } from 'astro:content';
+import BaseLayout from "./base-layout.astro";
+import type { CollectionEntry } from "astro:content";
 
 type Props = {
-  author: CollectionEntry<'authors'>;
-  posts: CollectionEntry<'blog'>[];
+  author: CollectionEntry<"authors">;
+  posts: CollectionEntry<"blog">[];
 };
 
 const { author, posts } = Astro.props;
@@ -757,33 +791,35 @@ const { name, role, shortBio, social } = author.data;
 <BaseLayout title={name} description={shortBio}>
   <article class="prose prose-slate">
     <h1>{name}</h1>
-    {role && <p class="text-sm uppercase tracking-wide text-slate-500">{role}</p>}
+    {role && <p class="text-sm tracking-wide text-slate-500 uppercase">
+      {role}
+    </p>}
     <p class="lead">{shortBio}</p>
     <slot />
-    {Object.keys(social).length > 0 && (
-      <ul>
-        {social.twitter && <li><a href={`https://twitter.com/${social.twitter}`}>Twitter</a></li>}
-        {social.github && <li><a href={`https://github.com/${social.github}`}>GitHub</a></li>}
-        {social.linkedin && <li><a href={`https://linkedin.com/in/${social.linkedin}`}>LinkedIn</a></li>}
-        {social.website && <li><a href={social.website}>Website</a></li>}
-      </ul>
-    )}
+    {Object.keys(social).length > 0 && <ul>
+      {social.twitter && <li>
+        <a href={`https://twitter.com/${social.twitter}`}>Twitter</a>
+      </li>}
+      {social.github && <li>
+        <a href={`https://github.com/${social.github}`}>GitHub</a>
+      </li>}
+      {social.linkedin && <li>
+        <a href={`https://linkedin.com/in/${social.linkedin}`}>LinkedIn</a>
+      </li>}
+      {social.website && <li><a href={social.website}>Website</a></li>}
+    </ul>}
   </article>
-  {posts.length > 0 && (
-    <section class="mt-12">
-      <h2 class="text-2xl font-semibold">Posts by {name}</h2>
-      <ul class="mt-4 space-y-3">
-        {posts.map((post) => (
-          <li>
-            <a href={`/blog/${post.id}`} class="font-medium hover:underline">
-              {post.data.title}
-            </a>
-            <p class="text-sm text-slate-500">{post.data.description}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  {posts.length > 0 && <section class="mt-12">
+    <h2 class="text-2xl font-semibold">Posts by {name}</h2>
+    <ul class="mt-4 space-y-3">
+      {posts.map((post) => <li>
+        <a href={`/blog/${post.id}`} class="font-medium hover:underline">
+          {post.data.title}
+        </a>
+        <p class="text-sm text-slate-500">{post.data.description}</p>
+      </li>)}
+    </ul>
+  </section>}
 </BaseLayout>
 ```
 
@@ -793,12 +829,12 @@ Write the file as:
 
 ```astro
 ---
-import BaseLayout from './base-layout.astro';
-import type { CollectionEntry } from 'astro:content';
+import BaseLayout from "./base-layout.astro";
+import type { CollectionEntry } from "astro:content";
 
 type Props = {
-  author: CollectionEntry<'authors'>;
-  posts: CollectionEntry<'blog'>[];
+  author: CollectionEntry<"authors">;
+  posts: CollectionEntry<"blog">[];
 };
 
 const { author, posts } = Astro.props;
@@ -809,38 +845,42 @@ const { name, role, shortBio, social } = author.data;
   <div class="mx-auto max-w-3xl px-6 py-12">
     <article class="prose">
       <h1>{name}</h1>
-      {role && <p class="text-sm font-bold uppercase tracking-wide">{role}</p>}
+      {role && <p class="text-sm font-bold tracking-wide uppercase">{role}</p>}
       <p class="lead">{shortBio}</p>
       <slot />
-      {Object.keys(social).length > 0 && (
-        <ul>
-          {social.twitter && <li><a href={`https://twitter.com/${social.twitter}`}>Twitter</a></li>}
-          {social.github && <li><a href={`https://github.com/${social.github}`}>GitHub</a></li>}
-          {social.linkedin && <li><a href={`https://linkedin.com/in/${social.linkedin}`}>LinkedIn</a></li>}
-          {social.website && <li><a href={social.website}>Website</a></li>}
-        </ul>
-      )}
+      {Object.keys(social).length > 0 && <ul>
+        {social.twitter && <li>
+          <a href={`https://twitter.com/${social.twitter}`}>Twitter</a>
+        </li>}
+        {social.github && <li>
+          <a href={`https://github.com/${social.github}`}>GitHub</a>
+        </li>}
+        {social.linkedin && <li>
+          <a href={`https://linkedin.com/in/${social.linkedin}`}>LinkedIn</a>
+        </li>}
+        {social.website && <li><a href={social.website}>Website</a></li>}
+      </ul>}
     </article>
-    {posts.length > 0 && (
-      <section class="mt-12">
-        <h2 class="text-2xl font-black tracking-tight">Posts by {name}</h2>
-        <ul class="mt-4 space-y-3">
-          {posts.map((post) => (
-            <li>
-              <a href={`/blog/${post.id}`} class="font-bold hover:underline underline-offset-4">
-                {post.data.title}
-              </a>
-              <p class="text-sm font-medium">{post.data.description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
+    {posts.length > 0 && <section class="mt-12">
+      <h2 class="text-2xl font-black tracking-tight">Posts by {name}</h2>
+      <ul class="mt-4 space-y-3">
+        {posts.map((post) => <li>
+          <a
+            href={`/blog/${post.id}`}
+            class="font-bold underline-offset-4 hover:underline"
+          >
+            {post.data.title}
+          </a>
+          <p class="text-sm font-medium">{post.data.description}</p>
+        </li>)}
+      </ul>
+    </section>}
   </div>
 </BaseLayout>
 ```
 
 What changed:
+
 - Container `<div class="mx-auto max-w-3xl px-6 py-12">` wraps both the prose article and the "Posts by" section so they share the same width.
 - `prose prose-slate` → `prose`.
 - `role` line: `text-slate-500` removed; added `font-bold` to compensate for the loss of the muted-grey emphasis (kept uppercase tracking).
@@ -875,6 +915,7 @@ EOF
 ## Task 8: Update `src/components/post-meta.astro`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/src/components/post-meta.astro`
 
 - [ ] **Step 1: Read the current file**
@@ -883,7 +924,7 @@ Current contents:
 
 ```astro
 ---
-import { formatDate } from '../lib/format-date';
+import { formatDate } from "../lib/format-date";
 
 type Props = {
   publishedAt: Date;
@@ -910,7 +951,7 @@ Write the file as:
 
 ```astro
 ---
-import { formatDate } from '../lib/format-date';
+import { formatDate } from "../lib/format-date";
 
 type Props = {
   publishedAt: Date;
@@ -959,6 +1000,7 @@ EOF
 ## Task 9: Delete stale repo-root screenshots
 
 **Files:**
+
 - Remove: `/Users/jono/dev/hotrod/homepage.png`
 - Remove: `/Users/jono/dev/hotrod/hotrod-home.png`
 
@@ -1006,6 +1048,7 @@ EOF
 ## Task 10: Add a "Design" section to `README.md`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/README.md`
 
 - [ ] **Step 1: Locate the insertion point**
@@ -1034,7 +1077,6 @@ Geist and Geist Mono are loaded via Astro 6's [fonts API](https://docs.astro.bui
 ### Brand chrome
 
 The black header strip with `HOTROD` wordmark, the `<CheckerboardDivider />` underneath, and the black footer all live in `src/layouts/base-layout.astro`. Inner content max-widths live in the per-route layouts (`page-layout.astro`, `post-layout.astro`, `author-layout.astro`).
-
 ```
 
 (Insert with one trailing blank line so the next heading sits one line below.)
@@ -1086,6 +1128,7 @@ pnpm build
 ```
 
 Expected:
+
 - `pnpm install` is a no-op or quick re-link.
 - `pnpm astro check`: 0 errors, 0 warnings (the 22 pre-existing Zod-deprecation hints from `src/content.config.ts:1` are expected and unchanged).
 - `pnpm build`: completes, 7 routes built, Vercel adapter active, fonts integration log line present.
@@ -1168,6 +1211,7 @@ STOP. Confirm with the user that the live site looks right. Only proceed to Task
 ## Task 13: Mark Phase 2 complete in `docs/next-up.md`
 
 **Files:**
+
 - Modify: `/Users/jono/dev/hotrod/docs/next-up.md`
 
 - [ ] **Step 1: Read the current file**
@@ -1195,12 +1239,12 @@ Phases 1 (Vercel deploy) and 2 (visual identity) are shipped on `main`. Producti
 Immediately after the existing `## Phase 1 — Deploy to Vercel ✅` block (after its last line `Plan: \`docs/superpowers/plans/2026-05-12-vercel-deploy.md\``) and before the next `## ` heading, insert:
 
 ```markdown
-
 ## Phase 2 — Visual identity + chrome ✅
 
 Shipped 2026-05-12. Hotrod's brand is now live: yellow + black palette, Geist via Astro's fonts API, checkerboard divider, black header strip with HOTROD wordmark, black footer.
 
 What landed:
+
 - `src/styles/global.css` holds the trimmed shadcn-style token system (no dark mode, no chart/sidebar tokens) and `@tailwindcss/typography` prose overrides for yellow.
 - `astro.config.mjs` wires the Astro 6 fonts API with `fontProviders.fontsource()` for Geist + Geist Mono.
 - `src/layouts/base-layout.astro` provides the new chrome; per-route layouts (page/post/author) carry the inner `max-w-3xl` container.
@@ -1213,7 +1257,7 @@ Plan: `docs/superpowers/plans/2026-05-12-visual-identity.md`
 
 - [ ] **Step 4: Replace the old Phase 2/3 sections with the new Phase 3/4/5 sections**
 
-Find the current `## Phase 2 — Media support` heading and the `## Phase 3 — Agent-facing docs (\`CLAUDE.md\`)` heading. Together these two sections (from `## Phase 2 — Media support` up to but NOT including `## Optional / nice-to-have`) need to be replaced with three new sections — Phase 3 (pagebuilder), Phase 4 (media, the former Phase 2), Phase 5 (CLAUDE.md, the former Phase 3).
+Find the current `## Phase 2 — Media support` heading and the `## Phase 3 — Agent-facing docs (\`CLAUDE.md\`)`heading. Together these two sections (from`## Phase 2 — Media support`up to but NOT including`## Optional / nice-to-have`) need to be replaced with three new sections — Phase 3 (pagebuilder), Phase 4 (media, the former Phase 2), Phase 5 (CLAUDE.md, the former Phase 3).
 
 Replace that whole block with this exact content:
 
@@ -1223,6 +1267,7 @@ Replace that whole block with this exact content:
 **Why next:** the design system is live, so block components can be designed against real visual context rather than imagined.
 
 **Scope (text-only spec, agree before implementing):**
+
 - Convert the `pages` content collection to a block-composed model: frontmatter carries a strict-Zod-validated discriminated-union `blocks: [...]` array; the MDX body becomes optional or unused for pages.
 - Initial block set (informed by the source taxi-landing-page repo): hero, feature-grid, pricing-card, cta, checkerboard-divider (already exists as a chrome component — also exposed as a block), section-heading.
 - Renderer in `src/pages/[...slug].astro` walks the blocks array and dispatches each entry to the corresponding component.
@@ -1236,6 +1281,7 @@ Replace that whole block with this exact content:
 **Why fourth:** the storage convention is set and the schemas are the contract — image/video is the next major capability, and once Phase 3's pagebuilder exists, image-bearing blocks (e.g. hero with background image) become possible.
 
 **Scope (text-only spec, agree before implementing):**
+
 - Add optional `heroImage` (blob key) to `blog`, `avatar` (blob key) to `authors`, and a generic `image` reference type for inline MDX/block use.
 - Create a small `<BlobImage>` component that resolves a blob key → public URL via `@vercel/blob`'s URL helpers, with width/aspect props.
 - Create a `<MuxVideo>` component wrapping `@mux/mux-player` with playback ID + lazy-load defaults.
@@ -1249,7 +1295,8 @@ Replace that whole block with this exact content:
 **Why fifth:** ergonomics multiplier for everyone using the starter via an agent, and only meaningful once Phases 2–4 are real.
 
 **Scope:**
-- Root-level `CLAUDE.md` covering: how content is structured, frontmatter schemas, where to put new posts/authors/pages, the kebab-case + strict-Zod rules, how to use design tokens and blocks (Phase 2–3), how to add media (Phase 4), and what *not* to do (don't drop binaries in `/public`, don't add fields without updating the schema).
+
+- Root-level `CLAUDE.md` covering: how content is structured, frontmatter schemas, where to put new posts/authors/pages, the kebab-case + strict-Zod rules, how to use design tokens and blocks (Phase 2–3), how to add media (Phase 4), and what _not_ to do (don't drop binaries in `/public`, don't add fields without updating the schema).
 - A short "When the build fails, here's how to read the error" section pointing at the custom Zod messages.
 
 **Out of scope:** generic Astro docs (link to Astro instead). This is a Hotrod-specific orientation.

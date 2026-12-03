@@ -48,6 +48,7 @@ The generated manifest file is gitignored. On a fresh clone, the file doesn't ex
 ## Task 1: Operational setup — link Vercel, pull env, install dependencies
 
 **Files:**
+
 - Modify: `package.json`, `pnpm-lock.yaml`
 
 This is one-time setup. The first two sub-steps interact with the user's Vercel account and must be run by the user (or in an authenticated session); the dep install and commit are automatable.
@@ -106,6 +107,7 @@ Expected: clean commit on `main`.
 ## Task 2: Create the blob-manifest Astro integration
 
 **Files:**
+
 - Create: `src/integrations/blob-manifest.ts`
 - Create: `src/generated/blob-manifest.ts` (stub, gitignored)
 - Modify: `.gitignore`
@@ -131,11 +133,12 @@ Edit `.gitignore`. After the `# generated types` block (currently `dist/` and `.
 Create `src/integrations/blob-manifest.ts`:
 
 ```ts
-import type { AstroIntegration } from 'astro';
-import { list } from '@vercel/blob';
-import probe from 'probe-image-size';
-import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import { list } from "@vercel/blob";
+import type { AstroIntegration } from "astro";
+import probe from "probe-image-size";
 
 interface BlobEntry {
   url: string;
@@ -143,26 +146,26 @@ interface BlobEntry {
   height: number | null;
 }
 
-const GENERATED_PATH = 'src/generated/blob-manifest.ts';
+const GENERATED_PATH = "src/generated/blob-manifest.ts";
 
 function inferContentType(pathname: string): string {
-  const ext = pathname.split('.').pop()?.toLowerCase() ?? '';
+  const ext = pathname.split(".").pop()?.toLowerCase() ?? "";
   switch (ext) {
-    case 'svg':
-      return 'image/svg+xml';
-    case 'jpg':
-    case 'jpeg':
-      return 'image/jpeg';
-    case 'png':
-      return 'image/png';
-    case 'webp':
-      return 'image/webp';
-    case 'avif':
-      return 'image/avif';
-    case 'gif':
-      return 'image/gif';
+    case "svg":
+      return "image/svg+xml";
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "avif":
+      return "image/avif";
+    case "gif":
+      return "image/gif";
     default:
-      return 'application/octet-stream';
+      return "application/octet-stream";
   }
 }
 
@@ -170,9 +173,9 @@ async function buildManifest(): Promise<Record<string, BlobEntry>> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     throw new Error(
-      'BLOB_READ_WRITE_TOKEN is not set. ' +
-        'Pull it with `vercel env pull .env.local`, or add it to .env. ' +
-        'Without it, the Vercel Blob manifest cannot be built.',
+      "BLOB_READ_WRITE_TOKEN is not set. " +
+        "Pull it with `vercel env pull .env.local`, or add it to .env. " +
+        "Without it, the Vercel Blob manifest cannot be built.",
     );
   }
 
@@ -201,7 +204,7 @@ async function probeDims(
     const result = await probe(url);
     return { width: result.width, height: result.height };
   } catch (err) {
-    if (contentType === 'image/svg+xml') {
+    if (contentType === "image/svg+xml") {
       console.warn(
         `[blob-manifest] SVG "${key}" has no intrinsic dimensions; ` +
           `it will render without width/height and rely on CSS sizing.`,
@@ -214,7 +217,9 @@ async function probeDims(
   }
 }
 
-async function writeManifest(manifest: Record<string, BlobEntry>): Promise<void> {
+async function writeManifest(
+  manifest: Record<string, BlobEntry>,
+): Promise<void> {
   const sorted = Object.keys(manifest)
     .sort()
     .reduce<Record<string, BlobEntry>>((acc, k) => {
@@ -228,16 +233,16 @@ export const BLOB_MANIFEST = ${JSON.stringify(sorted, null, 2)} as const;
 export type BlobManifestKey = keyof typeof BLOB_MANIFEST;
 `;
 
-  await mkdir('src/generated', { recursive: true });
-  await writeFile(resolve(GENERATED_PATH), body, 'utf8');
+  await mkdir("src/generated", { recursive: true });
+  await writeFile(resolve(GENERATED_PATH), body, "utf8");
 }
 
 export function blobManifest(): AstroIntegration {
   return {
-    name: 'hotrod-blob-manifest',
+    name: "hotrod-blob-manifest",
     hooks: {
-      'astro:config:setup': async ({ logger }) => {
-        logger.info('Building Blob manifest...');
+      "astro:config:setup": async ({ logger }) => {
+        logger.info("Building Blob manifest...");
         const manifest = await buildManifest();
         await writeManifest(manifest);
         logger.info(
@@ -250,6 +255,7 @@ export function blobManifest(): AstroIntegration {
 ```
 
 Notes baked into this file:
+
 - Keys are sorted before write — deterministic output.
 - Empty blob store writes `{}` — succeeds, doesn't throw.
 - SVG probe failure → warning + null dimensions. Raster probe failure → loud throw.
@@ -298,6 +304,7 @@ Note: the seeded `src/generated/blob-manifest.ts` is gitignored — it won't app
 ## Task 3: Wire the integration into `astro.config.mjs` + image remote patterns
 
 **Files:**
+
 - Modify: `astro.config.mjs`
 
 - [ ] **Step 1: Edit `astro.config.mjs`**
@@ -305,23 +312,24 @@ Note: the seeded `src/generated/blob-manifest.ts` is gitignored — it won't app
 Replace the file content with:
 
 ```js
+import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
+import icon from "astro-icon";
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
-import icon from 'astro-icon';
-import { blobManifest } from './src/integrations/blob-manifest.ts';
+import { defineConfig, fontProviders } from "astro/config";
+
+import { blobManifest } from "./src/integrations/blob-manifest.ts";
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  output: "static",
   adapter: vercel({
     imageService: true,
   }),
   image: {
     remotePatterns: [
-      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
   integrations: [mdx(), icon(), blobManifest()],
@@ -331,21 +339,22 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Geist',
-      cssVariable: '--font-sans',
-      weights: ['400', '500', '600', '700', '800', '900'],
+      name: "Geist",
+      cssVariable: "--font-sans",
+      weights: ["400", "500", "600", "700", "800", "900"],
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'Geist Mono',
-      cssVariable: '--font-mono',
-      weights: ['400', '500', '700'],
+      name: "Geist Mono",
+      cssVariable: "--font-mono",
+      weights: ["400", "500", "700"],
     },
   ],
 });
 ```
 
 Changes from the previous file:
+
 1. Imports `blobManifest` from `./src/integrations/blob-manifest.ts`.
 2. Adds `image.remotePatterns` whitelisting `*.public.blob.vercel-storage.com` so Astro's image service can optimize remote Blob URLs.
 3. Adds `blobManifest()` to the integrations array.
@@ -355,11 +364,13 @@ Changes from the previous file:
 Run: `pnpm astro check`
 
 Expected output includes:
+
 - `[blob-manifest] Building Blob manifest...`
 - `[blob-manifest] Blob manifest written: 0 entries.` (or however many blobs are in the store)
 - `0 errors, 0 warnings.`
 
 If the integration errors out:
+
 - `BLOB_READ_WRITE_TOKEN is not set` → re-run `vercel env pull .env.local` and verify `.env.local` has the token.
 - Network error → check internet; check `@vercel/blob`'s install in `node_modules`.
 
@@ -393,6 +404,7 @@ EOF
 ## Task 4: Create the shared `blob-image-schema.ts`
 
 **Files:**
+
 - Create: `src/blocks/_shared/blob-image-schema.ts`
 
 - [ ] **Step 1: Create the schema file**
@@ -400,24 +412,25 @@ EOF
 Create `src/blocks/_shared/blob-image-schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
-import { BLOB_MANIFEST } from '../../generated/blob-manifest';
+import { z } from "astro:content";
+
+import { BLOB_MANIFEST } from "../../generated/blob-manifest";
 
 function suggestNearby(badKey: string): string {
-  const prefix = badKey.split('/')[0] ?? '';
+  const prefix = badKey.split("/")[0] ?? "";
   const close = Object.keys(BLOB_MANIFEST)
     .filter((candidate) => candidate.startsWith(prefix))
     .slice(0, 3);
   return close.length
-    ? close.join(', ')
-    : '(none — manifest is empty or no prefix matches)';
+    ? close.join(", ")
+    : "(none — manifest is empty or no prefix matches)";
 }
 
 export const blobImageSchema = z
   .object({
     key: z
-      .string({ message: 'Image `key` is required.' })
-      .min(1, { message: 'Image `key` must not be empty.' })
+      .string({ message: "Image `key` is required." })
+      .min(1, { message: "Image `key` must not be empty." })
       .superRefine((k, ctx) => {
         if (!(k in BLOB_MANIFEST)) {
           ctx.addIssue({
@@ -430,8 +443,8 @@ export const blobImageSchema = z
         }
       }),
     alt: z
-      .string({ message: 'Image `alt` is required.' })
-      .min(1, { message: 'Image `alt` must not be empty.' }),
+      .string({ message: "Image `alt` is required." })
+      .min(1, { message: "Image `alt` must not be empty." }),
   })
   .strict();
 
@@ -442,6 +455,7 @@ export type BlobImage = {
 ```
 
 Notes:
+
 - Imports `BLOB_MANIFEST` from the generated file. The generated file always exists (Task 2 seeded the stub; Astro keeps it fresh).
 - `suggestNearby` is a prefix-match — not a fuzzy search. Goal is "did you typo within the same folder?"
 - Astro 6 ships Zod 4: `.refine(predicate, fnReturningParams)` is Zod-3 syntax and doesn't compile here. `.superRefine` is the Zod-4-compatible way to reference the bad input value inside the error message.
@@ -473,6 +487,7 @@ EOF
 ## Task 5: Create the `<BlobImage>` component
 
 **Files:**
+
 - Create: `src/components/blob-image.astro`
 
 - [ ] **Step 1: Create the component**
@@ -481,8 +496,8 @@ Create `src/components/blob-image.astro`:
 
 ```astro
 ---
-import { Image } from 'astro:assets';
-import { BLOB_MANIFEST } from '../generated/blob-manifest';
+import { Image } from "astro:assets";
+import { BLOB_MANIFEST } from "../generated/blob-manifest";
 
 interface Props {
   image: { key: string; alt: string };
@@ -495,7 +510,7 @@ const {
   image,
   class: className,
   priority = false,
-  sizes = '(min-width: 768px) 50vw, 100vw',
+  sizes = "(min-width: 768px) 50vw, 100vw",
 } = Astro.props;
 
 const entry = BLOB_MANIFEST[image.key as keyof typeof BLOB_MANIFEST];
@@ -506,6 +521,7 @@ if (!entry) {
   );
 }
 ---
+
 {entry.width && entry.height ? (
   <Image
     src={entry.url}
@@ -513,16 +529,16 @@ if (!entry) {
     width={entry.width}
     height={entry.height}
     sizes={sizes}
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority ? "eager" : "lazy"}
     decoding="async"
-    fetchpriority={priority ? 'high' : undefined}
+    fetchpriority={priority ? "high" : undefined}
     class={className}
   />
 ) : (
   <img
     src={entry.url}
     alt={image.alt}
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority ? "eager" : "lazy"}
     decoding="async"
     class={className}
   />
@@ -530,6 +546,7 @@ if (!entry) {
 ```
 
 Notes:
+
 - `priority` defaults `false`; image-feature is mid-page so it uses the default. The prop is exposed for future use by `heroImage`.
 - The `throw` is defence-in-depth — the schema's refinement should catch unknown keys at content-load time. If a render-time call happens with bad props (programmatic misuse), the component throws loudly rather than rendering a broken image.
 - The fallback `<img>` (SVG without intrinsic dims) skips Astro's image service entirely because Astro's `<Image>` requires explicit `width`/`height` for remote sources.
@@ -561,6 +578,7 @@ EOF
 ## Task 6: Create the `image-feature` block schema
 
 **Files:**
+
 - Create: `src/blocks/image-feature/schema.ts`
 
 - [ ] **Step 1: Create the schema file**
@@ -568,37 +586,46 @@ EOF
 Create `src/blocks/image-feature/schema.ts`:
 
 ```ts
-import { z } from 'astro:content';
-import { blobImageSchema } from '../_shared/blob-image-schema';
+import { z } from "astro:content";
+
+import { blobImageSchema } from "../_shared/blob-image-schema";
 
 export const imageFeatureSchema = z
   .object({
-    type: z.literal('image-feature'),
+    type: z.literal("image-feature"),
     heading: z
-      .string({ message: '`image-feature.heading` is required.' })
-      .min(1, { message: '`image-feature.heading` must not be empty.' }),
+      .string({ message: "`image-feature.heading` is required." })
+      .min(1, { message: "`image-feature.heading` must not be empty." }),
     body: z
-      .string({ message: '`image-feature.body` is required.' })
-      .min(1, { message: '`image-feature.body` must not be empty.' }),
+      .string({ message: "`image-feature.body` is required." })
+      .min(1, { message: "`image-feature.body` must not be empty." }),
     image: blobImageSchema,
     badge: z
-      .string({ message: '`image-feature.badge` is required.' })
-      .min(1, { message: '`image-feature.badge` must not be empty.' }),
+      .string({ message: "`image-feature.badge` is required." })
+      .min(1, { message: "`image-feature.badge` must not be empty." }),
     stats: z
       .array(
         z
           .object({
             value: z
-              .string({ message: '`image-feature.stats[].value` is required.' })
-              .min(1, { message: '`image-feature.stats[].value` must not be empty.' }),
+              .string({ message: "`image-feature.stats[].value` is required." })
+              .min(1, {
+                message: "`image-feature.stats[].value` must not be empty.",
+              }),
             label: z
-              .string({ message: '`image-feature.stats[].label` is required.' })
-              .min(1, { message: '`image-feature.stats[].label` must not be empty.' }),
+              .string({ message: "`image-feature.stats[].label` is required." })
+              .min(1, {
+                message: "`image-feature.stats[].label` must not be empty.",
+              }),
           })
           .strict(),
       )
-      .min(1, { message: '`image-feature.stats` must contain at least one stat.' })
-      .max(4, { message: '`image-feature.stats` can contain at most four stats.' }),
+      .min(1, {
+        message: "`image-feature.stats` must contain at least one stat.",
+      })
+      .max(4, {
+        message: "`image-feature.stats` can contain at most four stats.",
+      }),
   })
   .strict();
 ```
@@ -631,6 +658,7 @@ EOF
 ## Task 7: Create the `image-feature` block component
 
 **Files:**
+
 - Create: `src/blocks/image-feature/index.astro`
 
 - [ ] **Step 1: Create the component**
@@ -639,10 +667,10 @@ Create `src/blocks/image-feature/index.astro`:
 
 ```astro
 ---
-import BlobImage from '../../components/blob-image.astro';
+import BlobImage from "../../components/blob-image.astro";
 
 type Props = {
-  type: 'image-feature';
+  type: "image-feature";
   heading: string;
   body: string;
   image: { key: string; alt: string };
@@ -652,26 +680,45 @@ type Props = {
 
 const { heading, body, image, badge, stats } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <div class="grid md:grid-cols-2 gap-0 items-stretch">
-      <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden border-4 border-foreground">
-        <BlobImage image={image} class="w-full h-full object-cover" sizes="(min-width: 768px) 50vw, 100vw" />
-        <div class="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent" aria-hidden="true" />
+    <div class="grid items-stretch gap-0 md:grid-cols-2">
+      <div
+        class="relative aspect-[4/3] overflow-hidden border-4 border-foreground md:aspect-auto"
+      >
+        <BlobImage
+          image={image}
+          class="h-full w-full object-cover"
+          sizes="(min-width: 768px) 50vw, 100vw"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent"
+          aria-hidden="true"
+        />
         <div class="absolute bottom-0 left-0 p-6">
-          <span class="bg-background text-foreground font-black text-sm px-3 py-1">{badge}</span>
+          <span
+            class="bg-background px-3 py-1 text-sm font-black text-foreground"
+            >{badge}</span
+          >
         </div>
       </div>
-      <div class="bg-foreground text-background p-8 md:p-12 flex flex-col justify-center border-4 border-foreground border-l-0">
-        <h2 class="text-4xl md:text-5xl font-black mb-6 leading-tight">{heading}</h2>
-        <p class="text-lg md:text-xl font-semibold mb-8 opacity-90 leading-relaxed">{body}</p>
+      <div
+        class="flex flex-col justify-center border-4 border-l-0 border-foreground bg-foreground p-8 text-background md:p-12"
+      >
+        <h2 class="mb-6 text-4xl leading-tight font-black md:text-5xl">
+          {heading}
+        </h2>
+        <p
+          class="mb-8 text-lg leading-relaxed font-semibold opacity-90 md:text-xl"
+        >
+          {body}
+        </p>
         <div class="flex flex-wrap gap-6">
-          {stats.map((stat) => (
-            <div>
-              <div class="text-3xl font-black">{stat.value}</div>
-              <div class="font-semibold opacity-80">{stat.label}</div>
-            </div>
-          ))}
+          {stats.map((stat) => <div>
+            <div class="text-3xl font-black">{stat.value}</div>
+            <div class="font-semibold opacity-80">{stat.label}</div>
+          </div>)}
         </div>
       </div>
     </div>
@@ -680,6 +727,7 @@ const { heading, body, image, badge, stats } = Astro.props;
 ```
 
 Notes:
+
 - Hand-written Props type mirrors the convention from `figures/index.astro` and `hero/index.astro` — not `z.infer<typeof schema>`.
 - No `<CheckerboardDivider />` — yellow-bg block, the divider rule says base layout + adjacent black-bg blocks handle the breaks.
 - Semantic Tailwind tokens (`bg-background` = yellow, `bg-foreground` = black) come from the project's shadcn-style token system in `src/styles/global.css`.
@@ -713,6 +761,7 @@ EOF
 ## Task 8: Register `image-feature` in the block registry
 
 **Files:**
+
 - Modify: `src/blocks/registry.ts`
 
 - [ ] **Step 1: Edit the registry**
@@ -720,39 +769,39 @@ EOF
 Replace the contents of `src/blocks/registry.ts` with:
 
 ```ts
-import { heroSchema } from './hero/schema';
-import HeroComponent from './hero/index.astro';
-import { figuresSchema } from './figures/schema';
-import FiguresComponent from './figures/index.astro';
-import { cardGridSchema } from './card-grid/schema';
-import CardGridComponent from './card-grid/index.astro';
-import { featureStripSchema } from './feature-strip/schema';
-import FeatureStripComponent from './feature-strip/index.astro';
-import { pricingSchema } from './pricing/schema';
-import PricingComponent from './pricing/index.astro';
-import { ctaBannerSchema } from './cta-banner/schema';
-import CtaBannerComponent from './cta-banner/index.astro';
-import { imageFeatureSchema } from './image-feature/schema';
-import ImageFeatureComponent from './image-feature/index.astro';
+import CardGridComponent from "./card-grid/index.astro";
+import { cardGridSchema } from "./card-grid/schema";
+import CtaBannerComponent from "./cta-banner/index.astro";
+import { ctaBannerSchema } from "./cta-banner/schema";
+import FeatureStripComponent from "./feature-strip/index.astro";
+import { featureStripSchema } from "./feature-strip/schema";
+import FiguresComponent from "./figures/index.astro";
+import { figuresSchema } from "./figures/schema";
+import HeroComponent from "./hero/index.astro";
+import { heroSchema } from "./hero/schema";
+import ImageFeatureComponent from "./image-feature/index.astro";
+import { imageFeatureSchema } from "./image-feature/schema";
+import PricingComponent from "./pricing/index.astro";
+import { pricingSchema } from "./pricing/schema";
 
 export const blockSchemas = {
   hero: heroSchema,
   figures: figuresSchema,
-  'card-grid': cardGridSchema,
-  'feature-strip': featureStripSchema,
+  "card-grid": cardGridSchema,
+  "feature-strip": featureStripSchema,
   pricing: pricingSchema,
-  'cta-banner': ctaBannerSchema,
-  'image-feature': imageFeatureSchema,
+  "cta-banner": ctaBannerSchema,
+  "image-feature": imageFeatureSchema,
 } as const;
 
 export const blockComponents = {
   hero: HeroComponent,
   figures: FiguresComponent,
-  'card-grid': CardGridComponent,
-  'feature-strip': FeatureStripComponent,
+  "card-grid": CardGridComponent,
+  "feature-strip": FeatureStripComponent,
   pricing: PricingComponent,
-  'cta-banner': CtaBannerComponent,
-  'image-feature': ImageFeatureComponent,
+  "cta-banner": CtaBannerComponent,
+  "image-feature": ImageFeatureComponent,
 } satisfies Record<keyof typeof blockSchemas, unknown>;
 
 export type BlockType = keyof typeof blockSchemas;
@@ -791,6 +840,7 @@ This step is manual — done via the Vercel dashboard, not the codebase. The ima
 - [ ] **Step 1: Pick a source image**
 
 Either:
+
 - The driver-hand-on-steering-wheel photo from the design screenshots, OR
 - The v0 reference: `https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1600&q=80` (yellow taxi cab on city street).
 
@@ -830,6 +880,7 @@ No commit in this task — `src/generated/blob-manifest.ts` is gitignored.
 ## Task 10: Add the image-feature block instance to the homepage
 
 **Files:**
+
 - Modify: `src/content/pages/index.mdx`
 
 - [ ] **Step 1: Insert the block at v0 position 5**
@@ -839,38 +890,38 @@ Edit `src/content/pages/index.mdx`. The current block order is: `hero`, `figures
 Locate the end of the `feature-strip` block (the line `        description: "Average wait time under 5 minutes"`) and the start of the `pricing` block (`  - type: pricing`). Insert the new block between them.
 
 ```yaml
-  - type: feature-strip
-    title: "WHY CHOOSE US"
-    items:
-      - icon: clock
-        title: "ALWAYS ON TIME"
-        description: "Punctuality guaranteed or your ride is free"
-      - icon: shield
-        title: "100% SAFE"
-        description: "Verified drivers and tracked rides"
-      - icon: star
-        title: "TOP RATED"
-        description: "4.9 stars from 500K+ customers"
-      - icon: zap
-        title: "FAST PICKUP"
-        description: "Average wait time under 5 minutes"
-  - type: image-feature
-    heading: "A LEGACY OF EXCELLENCE"
-    body: "For over 35 years, HOTROD has been the heartbeat of city transportation. From our first yellow cab to a fleet of thousands, our commitment to getting you there safely has never wavered."
-    image:
-      key: "pages/index/legacy-driver.jpg"
-      alt: "A driver's hand on the steering wheel at sunset, city lights blurred in the windscreen"
-    badge: "SINCE 1987"
-    stats:
-      - value: "35+"
-        label: "Years of Service"
-      - value: "50M+"
-        label: "Rides Completed"
-      - value: "100+"
-        label: "City Coverage"
-  - type: pricing
-    title: "SIMPLE PRICING"
-    plans:
+- type: feature-strip
+  title: "WHY CHOOSE US"
+  items:
+    - icon: clock
+      title: "ALWAYS ON TIME"
+      description: "Punctuality guaranteed or your ride is free"
+    - icon: shield
+      title: "100% SAFE"
+      description: "Verified drivers and tracked rides"
+    - icon: star
+      title: "TOP RATED"
+      description: "4.9 stars from 500K+ customers"
+    - icon: zap
+      title: "FAST PICKUP"
+      description: "Average wait time under 5 minutes"
+- type: image-feature
+  heading: "A LEGACY OF EXCELLENCE"
+  body: "For over 35 years, HOTROD has been the heartbeat of city transportation. From our first yellow cab to a fleet of thousands, our commitment to getting you there safely has never wavered."
+  image:
+    key: "pages/index/legacy-driver.jpg"
+    alt: "A driver's hand on the steering wheel at sunset, city lights blurred in the windscreen"
+  badge: "SINCE 1987"
+  stats:
+    - value: "35+"
+      label: "Years of Service"
+    - value: "50M+"
+      label: "Rides Completed"
+    - value: "100+"
+      label: "City Coverage"
+- type: pricing
+  title: "SIMPLE PRICING"
+  plans:
 ```
 
 - [ ] **Step 2: Verify the schema validates the new block**
@@ -880,6 +931,7 @@ Run: `pnpm astro check`
 Expected: 0 errors, 0 warnings. If the integration logs `Blob manifest written: 0 entries`, Task 9 hasn't been run yet — re-do that first.
 
 If the check fails with "Image `key` 'pages/index/legacy-driver.jpg' was not found":
+
 - The blob isn't in the manifest yet. Confirm Task 9 completed successfully (`grep` from Task 9 Step 3 should return a hit).
 - Astro must run the integration freshly — re-run `pnpm astro check` after any blob change.
 
@@ -888,6 +940,7 @@ If the check fails with "Image `key` 'pages/index/legacy-driver.jpg' was not fou
 Run: `pnpm build`
 
 Expected:
+
 - `[blob-manifest] Blob manifest written: N entries.`
 - All routes prerender successfully, including `/`.
 - No schema errors.
@@ -897,6 +950,7 @@ Expected:
 Run: `pnpm dev`
 
 Open http://localhost:4321. Confirm:
+
 1. The new block renders between `feature-strip` ("WHY CHOOSE US") and `pricing` ("SIMPLE PRICING").
 2. Image renders on the left with the black border, gradient overlay, and "SINCE 1987" badge bottom-left.
 3. Black content panel on the right with the heading "A LEGACY OF EXCELLENCE", body paragraph, and three stats (35+ / 50M+ / 100+).
@@ -942,6 +996,7 @@ Expected: 9 commits push successfully (one per task with code changes, Tasks 9 h
 Open https://vercel.com/roboto-pro/hotrod. The latest commit on `main` should be deploying.
 
 Expected build log includes:
+
 - `[blob-manifest] Building Blob manifest...`
 - `[blob-manifest] Blob manifest written: 1 entries.` (or more)
 - Successful build.
@@ -953,6 +1008,7 @@ If the build fails with "BLOB_READ_WRITE_TOKEN is not set" — verify the env va
 Open https://hotrod.robotostudio.com. Scroll to position 5 (between WHY CHOOSE US and SIMPLE PRICING).
 
 Confirm the same checklist as Task 10 Step 4, but on prod:
+
 1. Block renders in the right place.
 2. Image, gradient, badge, content panel, stats all visible.
 3. No checkerboard dividers around the block.
