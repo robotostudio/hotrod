@@ -12,7 +12,7 @@ export async function getPublishedPages() {
     isPublished(entry.data),
   );
   for (const entry of entries) {
-    const firstSegment = entry.id.split("/")[0];
+    const [firstSegment = ""] = entry.id.split("/");
     if ((RESERVED_PAGE_SEGMENTS as readonly string[]).includes(firstSegment)) {
       throw new Error(
         `Page "${entry.id}" would shadow the reserved route "/${firstSegment}/". ` +

@@ -30,7 +30,7 @@ function parseAttrs(raw: string): Record<string, string> {
   const out: Record<string, string> = {};
   let match: RegExpExecArray | null;
   while ((match = ATTR.exec(raw)) !== null) {
-    const [, key, dq, sq, btq, bdq] = match;
+    const [, key = "", dq, sq, btq, bdq] = match;
     out[key] = dq ?? sq ?? btq ?? bdq ?? "";
   }
   return out;
