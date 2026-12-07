@@ -9,11 +9,6 @@ export default defineConfig({
   // A repo override needs a written reason in its PR.
   overrides: [
     {
-      // Astro compiles every .astro file to an ES module, so a frontmatter with no import or export is never a script.
-      files: ["**/*.astro"],
-      rules: { "import/unambiguous": "off" },
-    },
-    {
       // The block registry imports one schema and one component per block, by design: it grows with every block.
       files: ["src/blocks/registry.ts"],
       rules: { "import/max-dependencies": "off" },
