@@ -1,31 +1,44 @@
 ---
-import BaseLayout from '../../layouts/base-layout.astro';
-import CheckerboardDivider from '../../components/checkerboard-divider.astro';
-import Lucide from '../../components/lucide.astro';
-import { getPublishedPosts } from '../../lib/content';
-import { formatDate } from '../../lib/format-date';
-import { readingTime } from '../../lib/reading-time';
-import { getEntry } from 'astro:content';
+import { getEntry } from "astro:content";
+
+import CheckerboardDivider from "../../components/checkerboard-divider.astro";
+import Lucide from "../../components/lucide.astro";
+import BaseLayout from "../../layouts/base-layout.astro";
+import { getPublishedPosts } from "../../lib/content";
+import { formatDate } from "../../lib/format-date";
+import { readingTime } from "../../lib/reading-time";
 
 const posts = await getPublishedPosts();
+
 const featured = posts.find((post) => post.data.featured);
+
 const regular = posts.filter((post) => !post.data.featured);
 
-const authorsById = new Map<string, string>();
-for (const post of posts) {
-  if (authorsById.has(post.data.author.id)) continue;
-  const author = await getEntry(post.data.author);
-  if (!author) {
-    throw new Error(
-      `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
-    );
-  }
-  authorsById.set(author.id, author.data.name);
-}
+const postAuthors = await Promise.all(
+  posts.map(async (post) => {
+    const author = await getEntry(post.data.author);
+
+    if (!author) {
+      throw new Error(
+        `Post "${post.id}" references author "${post.data.author.id}" which does not exist in src/content/authors/.`,
+      );
+    }
+
+    return author;
+  }),
+);
+
+const authorsById = new Map(
+  postAuthors.map((author) => [author.id, author.data.name]),
+);
 
 function authorName(id: string): string {
   const name = authorsById.get(id);
-  if (!name) throw new Error(`Missing author lookup for "${id}".`);
+
+  if (!name) {
+    throw new Error(`Missing author lookup for "${id}".`);
+  }
+
   return name;
 }
 
@@ -38,10 +51,10 @@ function category(tags: readonly string[]): string | null {
   title="Blog"
   description="Notes from the Roboto Studio team on agent-first websites, Astro patterns, Zod-typed page builders, and what we learn shipping Hotrod."
 >
-  <section class="bg-background text-foreground py-20 px-6">
+  <section class="bg-background px-6 py-20 text-foreground">
     <div class="mx-auto max-w-7xl text-center">
-      <h1 class="text-6xl md:text-7xl font-black mb-4 tracking-tight">BLOG</h1>
-      <p class="text-xl md:text-2xl font-semibold max-w-2xl mx-auto">
+      <h1 class="mb-4 text-6xl font-black tracking-tight md:text-7xl">BLOG</h1>
+      <p class="mx-auto max-w-2xl text-xl font-semibold md:text-2xl">
         Writing from the Hotrod team.
       </p>
     </div>
@@ -50,45 +63,49 @@ function category(tags: readonly string[]): string | null {
   {featured && (
     <>
       <CheckerboardDivider />
-      <section class="bg-foreground text-background py-20 px-6">
+      <section class="bg-foreground px-6 py-20 text-background">
         <div class="mx-auto max-w-7xl">
-          <div class="flex items-center gap-4 mb-8">
-            <span class="bg-background text-foreground px-4 py-2 font-black text-sm">
+          <div class="mb-8 flex items-center gap-4">
+            <span
+              class="bg-background px-4 py-2 text-sm font-black text-foreground"
+            >
               FEATURED
             </span>
             <div class="h-1 flex-1 bg-background" />
           </div>
           <a
             href={`/blog/${featured.id}`}
-            class="block bg-background text-foreground border-4 border-background hover:border-white transition-colors p-8 md:p-12"
+            class="block border-4 border-background bg-background p-8 text-foreground transition-colors hover:border-white md:p-12"
           >
-            {category(featured.data.tags) && (
-              <span class="inline-block bg-foreground text-background px-3 py-1 font-bold text-sm mb-4">
-                {category(featured.data.tags)}
-              </span>
-            )}
-            <h2 class="text-4xl md:text-5xl font-black mb-4 tracking-tight">
+            {category(featured.data.tags) && <span
+              class="mb-4 inline-block bg-foreground px-3 py-1 text-sm font-bold text-background"
+            >
+              {category(featured.data.tags)}
+            </span>}
+            <h2 class="mb-4 text-4xl font-black tracking-tight md:text-5xl">
               {featured.data.title.toUpperCase()}
             </h2>
-            <p class="text-lg md:text-xl font-semibold mb-6 opacity-90 max-w-3xl">
+            <p
+              class="mb-6 max-w-3xl text-lg font-semibold opacity-90 md:text-xl"
+            >
               {featured.data.description}
             </p>
             <div class="flex flex-wrap items-center gap-6 text-sm font-bold">
               <span class="flex items-center gap-2">
-                <Lucide name="user" class="w-4 h-4" />
+                <Lucide name="user" class="h-4 w-4" />
                 {authorName(featured.data.author.id)}
               </span>
               <span class="flex items-center gap-2">
-                <Lucide name="calendar" class="w-4 h-4" />
+                <Lucide name="calendar" class="h-4 w-4" />
                 {formatDate(featured.data.publishedAt)}
               </span>
               <span class="flex items-center gap-2">
-                <Lucide name="clock" class="w-4 h-4" />
+                <Lucide name="clock" class="h-4 w-4" />
                 {readingTime(featured.body)}
               </span>
             </div>
-            <div class="mt-8 flex items-center gap-2 font-black text-lg">
-              READ ARTICLE <Lucide name="arrow-right" class="w-5 h-5" />
+            <div class="mt-8 flex items-center gap-2 text-lg font-black">
+              READ ARTICLE <Lucide name="arrow-right" class="h-5 w-5" />
             </div>
           </a>
         </div>
@@ -97,10 +114,12 @@ function category(tags: readonly string[]): string | null {
     </>
   )}
 
-  <section class="bg-background text-foreground py-20 px-6">
+  <section class="bg-background px-6 py-20 text-foreground">
     <div class="mx-auto max-w-7xl">
-      <div class="flex items-center gap-4 mb-12">
-        <span class="bg-foreground text-background px-4 py-2 font-black text-sm">
+      <div class="mb-12 flex items-center gap-4">
+        <span
+          class="bg-foreground px-4 py-2 text-sm font-black text-background"
+        >
           LATEST POSTS
         </span>
         <div class="h-1 flex-1 bg-foreground" />
@@ -108,36 +127,36 @@ function category(tags: readonly string[]): string | null {
       {regular.length === 0 ? (
         <p class="font-semibold">No posts yet.</p>
       ) : (
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {regular.map((post) => (
-            <a
-              href={`/blog/${post.id}`}
-              class="block bg-foreground text-background border-4 border-foreground hover:border-white transition-colors p-6 h-full"
+        <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {regular.map((post) => <a
+            href={`/blog/${post.id}`}
+            class="block h-full border-4 border-foreground bg-foreground p-6 text-background transition-colors hover:border-white"
+          >
+            {category(post.data.tags) && <span
+              class="mb-4 inline-block self-start bg-background px-3 py-1 text-xs font-bold text-foreground"
             >
-              {category(post.data.tags) && (
-                <span class="inline-block bg-background text-foreground px-3 py-1 font-bold text-xs mb-4 self-start">
-                  {category(post.data.tags)}
-                </span>
-              )}
-              <h3 class="text-xl font-black mb-3 tracking-tight">
-                {post.data.title.toUpperCase()}
-              </h3>
-              <p class="font-medium opacity-90 mb-4">{post.data.description}</p>
-              <div class="flex flex-wrap items-center gap-4 text-xs font-bold opacity-80 mb-4">
-                <span class="flex items-center gap-1">
-                  <Lucide name="calendar" class="w-3 h-3" />
-                  {formatDate(post.data.publishedAt)}
-                </span>
-                <span class="flex items-center gap-1">
-                  <Lucide name="clock" class="w-3 h-3" />
-                  {readingTime(post.body)}
-                </span>
-              </div>
-              <div class="flex items-center gap-2 font-black text-sm">
-                READ MORE <Lucide name="arrow-right" class="w-4 h-4" />
-              </div>
-            </a>
-          ))}
+              {category(post.data.tags)}
+            </span>}
+            <h3 class="mb-3 text-xl font-black tracking-tight">
+              {post.data.title.toUpperCase()}
+            </h3>
+            <p class="mb-4 font-medium opacity-90">{post.data.description}</p>
+            <div
+              class="mb-4 flex flex-wrap items-center gap-4 text-xs font-bold opacity-80"
+            >
+              <span class="flex items-center gap-1">
+                <Lucide name="calendar" class="h-3 w-3" />
+                {formatDate(post.data.publishedAt)}
+              </span>
+              <span class="flex items-center gap-1">
+                <Lucide name="clock" class="h-3 w-3" />
+                {readingTime(post.body)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-sm font-black">
+              READ MORE <Lucide name="arrow-right" class="h-4 w-4" />
+            </div>
+          </a>)}
         </div>
       )}
     </div>
@@ -145,27 +164,27 @@ function category(tags: readonly string[]): string | null {
 
   <CheckerboardDivider />
 
-  <section class="bg-foreground text-background py-20 px-6">
+  <section class="bg-foreground px-6 py-20 text-background">
     <div class="mx-auto max-w-3xl text-center">
-      <h2 class="text-4xl md:text-5xl font-black mb-4">STAY IN THE LOOP</h2>
-      <p class="text-lg font-semibold mb-8 opacity-90">
+      <h2 class="mb-4 text-4xl font-black md:text-5xl">STAY IN THE LOOP</h2>
+      <p class="mb-8 text-lg font-semibold opacity-90">
         Get new posts delivered straight to your inbox.
       </p>
       <form
         method="post"
         action="#"
-        class="flex flex-col sm:flex-row gap-4 justify-center max-w-xl mx-auto"
+        class="mx-auto flex max-w-xl flex-col justify-center gap-4 sm:flex-row"
       >
         <input
           type="email"
           name="email"
           required
           placeholder="Enter your email"
-          class="flex-1 px-6 py-4 bg-background text-foreground font-bold placeholder:text-foreground/60 border-4 border-background focus:outline-none focus:border-white"
+          class="flex-1 border-4 border-background bg-background px-6 py-4 font-bold text-foreground placeholder:text-foreground/60 focus:border-white focus:outline-none"
         />
         <button
           type="submit"
-          class="bg-background text-foreground hover:bg-background/90 font-bold text-lg px-8 py-4"
+          class="bg-background px-8 py-4 text-lg font-bold text-foreground hover:bg-background/90"
         >
           SUBSCRIBE
         </button>

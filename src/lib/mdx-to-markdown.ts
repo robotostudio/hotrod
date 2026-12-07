@@ -16,24 +16,27 @@
  */
 
 const POST_CTA_DEFAULTS = {
-  heading: 'LIKE WHAT YOU SEE?',
+  heading: "LIKE WHAT YOU SEE?",
   text: "The team that built Hotrod builds production sites for a living. Hand the brief over and skip the part where you fight the framework.",
-  buttonLabel: 'GET IN TOUCH',
-  href: '/contact',
+  buttonLabel: "GET IN TOUCH",
+  href: "/contact",
 } as const;
 
-const IMPORT_LINE = /^\s*import\s+[^\n]+?\n/gm;
-const POST_CTA_TAG = /<PostCTA\s*([^/]*?)\s*\/>/g;
-const ATTR = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/g;
+const IMPORT_LINE = /^\s*import\s+[^\n]+?\n/gmu;
 
-function parseAttrs(raw: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  let match: RegExpExecArray | null;
-  while ((match = ATTR.exec(raw)) !== null) {
-    const [, key, dq, sq, btq, bdq] = match;
-    out[key] = dq ?? sq ?? btq ?? bdq ?? '';
-  }
-  return out;
+const POST_CTA_TAG = /<PostCTA\s*([^/]*?)\s*\/>/gu;
+
+const ATTR =
+  /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/gu;
+
+function parseAttrs(raw: string) {
+  // One quote style matches per attribute, so at most one of the value groups is set.
+  return Object.fromEntries(
+    Array.from(raw.matchAll(ATTR), ([, key = "", dq, sq, btq, bdq]) => [
+      key,
+      dq || sq || btq || bdq || "",
+    ]),
+  );
 }
 
 function renderPostCTA(attrs: Record<string, string>): string {
@@ -41,13 +44,22 @@ function renderPostCTA(attrs: Record<string, string>): string {
   const text = attrs.text ?? POST_CTA_DEFAULTS.text;
   const label = attrs.buttonLabel ?? POST_CTA_DEFAULTS.buttonLabel;
   const href = attrs.href ?? POST_CTA_DEFAULTS.href;
-  return ['> **' + heading + '**', '>', '> ' + text, '>', `> → [${label}](${href})`].join('\n');
+
+  return [
+    `> **${heading}**`,
+    ">",
+    `> ${text}`,
+    ">",
+    `> → [${label}](${href})`,
+  ].join("\n");
 }
 
 export function mdxToMarkdown(body: string): string {
-  const withoutImports = body.replace(IMPORT_LINE, '');
-  const withCTAs = withoutImports.replace(POST_CTA_TAG, (_, attrs: string) =>
+  const withoutImports = body.replaceAll(IMPORT_LINE, "");
+
+  const withCTAs = withoutImports.replaceAll(POST_CTA_TAG, (_, attrs: string) =>
     renderPostCTA(parseAttrs(attrs)),
   );
-  return withCTAs.replace(/^\s+/, '').replace(/\s+$/, '') + '\n';
+
+  return `${withCTAs.replace(/^\s+/u, "").replace(/\s+$/u, "")}\n`;
 }

@@ -19,6 +19,7 @@
 ## Task 1: Install the `@astrojs/vercel` adapter
 
 **Files:**
+
 - Modify: `package.json` (dependencies block)
 - Modify: `pnpm-lock.yaml` (regenerated)
 
@@ -61,6 +62,7 @@ EOF
 ## Task 2: Wire the adapter into `astro.config.mjs`
 
 **Files:**
+
 - Modify: `astro.config.mjs`
 
 - [ ] **Step 1: Read the current config**
@@ -68,10 +70,10 @@ EOF
 Current contents (for reference):
 
 ```js
+import mdx from "@astrojs/mdx";
+import tailwindcss from "@tailwindcss/vite";
 // @ts-check
-import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
@@ -87,15 +89,15 @@ export default defineConfig({
 Replace the entire file contents with:
 
 ```js
+import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
 // @ts-check
-import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  output: "static",
   adapter: vercel({
     imageService: true,
   }),
@@ -107,6 +109,7 @@ export default defineConfig({
 ```
 
 What changed:
+
 - New import: `import vercel from '@astrojs/vercel';`
 - New top-level option: `output: 'static'` (explicit, even though it's the default — clarity for future readers).
 - New top-level option: `adapter: vercel({ imageService: true })` — enables Vercel's image CDN for any future `<Image>` usage.
@@ -124,6 +127,7 @@ If it reports an error about the `vercel` import, the package may have been inst
 Run: `pnpm build`
 
 Expected output should include a line like `using @astrojs/vercel adapter` and finish with the usual "Completed in Xs" message. The same routes that built before should still build:
+
 - `/index.html`
 - `/about/index.html`
 - `/services/astro/index.html`
@@ -154,6 +158,7 @@ EOF
 ## Task 3: Harden `.gitignore`
 
 **Files:**
+
 - Modify: `.gitignore`
 
 - [ ] **Step 1: Read the current `.gitignore`**
@@ -218,6 +223,7 @@ EOF
 ## Task 4: Add `.env.example`
 
 **Files:**
+
 - Create: `.env.example`
 
 - [ ] **Step 1: Create the file**
@@ -269,6 +275,7 @@ EOF
 ## Task 5: Add a "Deploying" section to `README.md`
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 1: Locate the insertion point**
@@ -279,14 +286,14 @@ The new section goes between `## Commands` and `## License`. The current `## Com
 
 Add the following section after the Commands table and before `## License`:
 
-```markdown
+````markdown
 ## Deploying
 
 Hotrod deploys to Vercel. The production site is at [hotrod.robotostudio.com](https://hotrod.robotostudio.com).
 
-| Branch | Result |
-| :--- | :--- |
-| `main` | Production deploy at `hotrod.robotostudio.com` |
+| Branch           | Result                                                        |
+| :--------------- | :------------------------------------------------------------ |
+| `main`           | Production deploy at `hotrod.robotostudio.com`                |
 | Any other branch | Preview deploy at `hotrod-git-<branch>-roboto-pro.vercel.app` |
 
 Pushes are auto-deployed via Vercel's GitHub integration. There is no separate CI step to configure.
@@ -300,6 +307,7 @@ To sync them locally:
 ```sh
 pnpm dlx vercel env pull .env.local
 ```
+````
 
 This writes the current Development-environment values to `.env.local`, which is gitignored.
 
@@ -313,7 +321,8 @@ pnpm preview
 ```
 
 `pnpm preview` serves the contents of `dist/` so you can sanity-check the production build before pushing.
-```
+
+````
 
 (Important: when inserting into the actual file, the inner ```sh and ```markdown fences need to remain literal — they're showing as fenced code blocks inside the README itself.)
 
@@ -336,7 +345,7 @@ checks.
 Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 EOF
 )"
-```
+````
 
 ---
 
@@ -361,6 +370,7 @@ pnpm build
 ```
 
 Expected:
+
 - `pnpm install` is a no-op or quick re-link (deps already in lockfile).
 - `pnpm astro check` reports 0 errors, 0 warnings.
 - `pnpm build` completes, listing all expected routes (same list as Task 2 Step 4), shows the Vercel adapter line, and writes both `dist/` and `.vercel/output/`.
@@ -392,6 +402,7 @@ Expected: push succeeds, no rejection.
 The user opens `https://vercel.com/roboto-pro/hotrod` (or runs `pnpm dlx vercel ls` and `pnpm dlx vercel logs <url>`) to watch the build.
 
 Build log should show:
+
 - Cloning `robotostudio/hotrod` at the latest `main` commit
 - Detecting Astro framework
 - Using Node 22.x (from `engines.node`)
@@ -415,6 +426,7 @@ Once the build is green, the user opens the deployment URL (looks like `https://
 - [ ] **Step 4: Wait-for-confirmation gate**
 
 STOP here. Ask the user to confirm:
+
 1. Build succeeded.
 2. All routes serve.
 3. No surprising warnings in the build log.
@@ -466,6 +478,7 @@ Expected: a 308 or 301 to `https://hotrod.robotostudio.com/` (Vercel's automatic
 - [ ] **Step 5: Wait-for-confirmation gate**
 
 STOP. Confirm with the user that:
+
 1. The domain is showing as healthy in the Vercel dashboard.
 2. TLS cert is provisioned (no browser warning).
 3. The site loads at `https://hotrod.robotostudio.com/`.
@@ -483,6 +496,7 @@ This is an ad-hoc check run by the agent through the Playwright MCP server. No t
 - [ ] **Step 1: Smoke-check the homepage**
 
 Use the Playwright MCP to navigate to `https://hotrod.robotostudio.com/`. Confirm:
+
 - Page status 200.
 - Page title contains "Hotrod" (or whatever the homepage `<title>` resolves to from the layout — check `src/layouts/` if unsure).
 - No console errors in the browser console.
@@ -491,6 +505,7 @@ Use the Playwright MCP to navigate to `https://hotrod.robotostudio.com/`. Confir
 - [ ] **Step 2: Smoke-check one blog post**
 
 Navigate to `https://hotrod.robotostudio.com/blog/`, click through to the first post listed. Confirm:
+
 - Detail page returns 200.
 - Author byline renders (proves the cross-collection reference resolution worked at build time).
 - Post body renders (proves MDX compilation worked through the adapter).
@@ -512,6 +527,7 @@ Summarise what was checked, anything unexpected, and confirm Phase 1 is verified
 ## Task 10: Mark Phase 1 complete in `docs/next-up.md`
 
 **Files:**
+
 - Modify: `docs/next-up.md`
 
 - [ ] **Step 1: Update the Phase 1 section**
@@ -526,6 +542,7 @@ Below that heading, replace the existing Scope/Out-of-scope content with a short
 Shipped 2026-05-12. Production at https://hotrod.robotostudio.com.
 
 What landed:
+
 - `@astrojs/vercel` adapter installed in static mode with `imageService: true`.
 - Vercel project `roboto-pro/hotrod` wired to GitHub for auto-deploys; `main` → production.
 - `.env.example` + hardened `.gitignore`; canonical env store is Vercel.
@@ -540,11 +557,13 @@ Plan: `docs/superpowers/plans/2026-05-12-vercel-deploy.md`
 Find the `## Where we are` section near the top of `docs/next-up.md`. Update the first line to reference the new state:
 
 Before:
+
 ```
 The first content pass is shipped on `main` (commit `d524533`).
 ```
 
 After:
+
 ```
 The first content pass and Phase 1 (Vercel deploy) are shipped on `main`. Production: https://hotrod.robotostudio.com.
 ```

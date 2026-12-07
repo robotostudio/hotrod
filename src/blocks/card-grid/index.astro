@@ -1,25 +1,26 @@
 ---
-import Lucide from '../../components/lucide.astro';
+import Lucide from "../../components/lucide.astro";
 
-type Props = {
-  type: 'card-grid';
+interface Props {
+  type: "card-grid";
   title: string;
   items: { icon: string; title: string; description: string }[];
-};
+}
 
 const { title, items } = Astro.props;
 ---
-<section class="bg-background text-foreground py-20 px-6">
+
+<section class="bg-background px-6 py-20 text-foreground">
   <div class="mx-auto max-w-7xl">
-    <h2 class="text-5xl md:text-6xl font-black text-center mb-16">{title}</h2>
-    <div class="grid md:grid-cols-3 gap-8">
-      {items.map((item) => (
-        <article class="bg-foreground text-background p-8 border-4 border-foreground hover:border-background transition-colors">
-          <Lucide name={item.icon} class="w-16 h-16 mb-6" />
-          <h3 class="text-2xl font-black mb-4">{item.title}</h3>
-          <p class="text-lg font-medium opacity-90">{item.description}</p>
-        </article>
-      ))}
+    <h2 class="mb-16 text-center text-5xl font-black md:text-6xl">{title}</h2>
+    <div class="grid gap-8 md:grid-cols-3">
+      {items.map((item) => <article
+        class="border-4 border-foreground bg-foreground p-8 text-background transition-colors hover:border-background"
+      >
+        <Lucide name={item.icon} class="mb-6 h-16 w-16" />
+        <h3 class="mb-4 text-2xl font-black">{item.title}</h3>
+        <p class="text-lg font-medium opacity-90">{item.description}</p>
+      </article>)}
     </div>
   </div>
 </section>

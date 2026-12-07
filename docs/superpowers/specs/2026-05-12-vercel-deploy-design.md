@@ -34,16 +34,16 @@ Explicitly out of scope:
 
 ## Decisions and reasoning
 
-| Decision | Choice | Why |
-|---|---|---|
-| Adapter | `@astrojs/vercel` | Future-ready: Phase 2 media work benefits from Vercel image optimization without further config. Cost is one dep + two-line config change. |
-| Output mode | `static` | All current routes are known at build time. Server mode would invert the model and add function invocations for no current benefit. |
-| Vercel team | `roboto-pro` | Already linked via dashboard. |
-| Linking method | Dashboard import + local `vercel link` | Already done by the user. |
-| `vercel.json` | None | Auto-detect handles framework preset, install, build, output, Node version (from `engines.node`). No redirects, headers, or ignored-build needs yet. |
-| Env var strategy | Vercel-only canonical store; repo gets `.env.example` with placeholder values | Real secrets never live in the repo. `.env.example` exists so a fresh clone (human or agent) sees the expected key names. Zod validation deferred to Phase 2 to avoid validating unused vars. |
-| Production domain | `hotrod.robotostudio.com` configured in Phase 1 | Domain is decided; wiring it now costs one DNS record and one click. Avoids a follow-up "ops-only" phase. |
-| Image service | `imageService: true` on the adapter | Free upside: any future `<Image>` usage routes through Vercel's CDN. No consumers in Phase 1; the flag is dormant. |
+| Decision          | Choice                                                                        | Why                                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adapter           | `@astrojs/vercel`                                                             | Future-ready: Phase 2 media work benefits from Vercel image optimization without further config. Cost is one dep + two-line config change.                                                    |
+| Output mode       | `static`                                                                      | All current routes are known at build time. Server mode would invert the model and add function invocations for no current benefit.                                                           |
+| Vercel team       | `roboto-pro`                                                                  | Already linked via dashboard.                                                                                                                                                                 |
+| Linking method    | Dashboard import + local `vercel link`                                        | Already done by the user.                                                                                                                                                                     |
+| `vercel.json`     | None                                                                          | Auto-detect handles framework preset, install, build, output, Node version (from `engines.node`). No redirects, headers, or ignored-build needs yet.                                          |
+| Env var strategy  | Vercel-only canonical store; repo gets `.env.example` with placeholder values | Real secrets never live in the repo. `.env.example` exists so a fresh clone (human or agent) sees the expected key names. Zod validation deferred to Phase 2 to avoid validating unused vars. |
+| Production domain | `hotrod.robotostudio.com` configured in Phase 1                               | Domain is decided; wiring it now costs one DNS record and one click. Avoids a follow-up "ops-only" phase.                                                                                     |
+| Image service     | `imageService: true` on the adapter                                           | Free upside: any future `<Image>` usage routes through Vercel's CDN. No consumers in Phase 1; the flag is dormant.                                                                            |
 
 ## Architecture
 

@@ -23,13 +23,14 @@ These are persisted in agent memory; they're repeated here so anyone reading thi
 - **kebab-case for every file.** Components and layouts too. Astro tags must still be capitalized in templates (`<BaseLayout>`), so the import binding is PascalCase but the filename is kebab.
 - **Strict Zod everywhere.** `.strict()` on every collection schema. Custom error messages aimed at non-technical readers (the agent will surface them).
 - **`public/` is chrome only.** Favicons, manifest, robots, OG fallback. Content media (images, video) lives in **Vercel Blob** (images) and **Mux** (video). Schemas reference external storage, not local paths.
-- **No tests framework** is configured. Verification is `pnpm astro check` (types) + `pnpm build` (route generation + schema validation) + Playwright smoke. Don't add vitest unless a real need shows up.
+- **No tests framework** is configured. Verification is `bun run check` (types, lint, format) + `bun run build` (route generation + schema validation) + Playwright smoke. Don't add vitest unless a real need shows up.
 
 ## Phase 1 — Deploy to Vercel ✅
 
 Shipped 2026-05-12. Production at https://hotrod.robotostudio.com.
 
 What landed:
+
 - `@astrojs/vercel` adapter installed in static mode with `imageService: true`.
 - Vercel project `roboto-pro/hotrod` wired to GitHub for auto-deploys; `main` → production.
 - `.env.example` + hardened `.gitignore`; canonical env store is Vercel.
@@ -43,6 +44,7 @@ Plan: `docs/superpowers/plans/2026-05-12-vercel-deploy.md`
 Shipped 2026-05-13. Hotrod's brand is now live: yellow + black palette, Geist via Astro's fonts API, checkerboard divider, black header strip with HOTROD wordmark, black footer.
 
 What landed:
+
 - `src/styles/global.css` holds the trimmed shadcn-style token system (no dark mode, no chart/sidebar tokens) and `@tailwindcss/typography` prose overrides for yellow.
 - `astro.config.mjs` wires the Astro 6 fonts API with `fontProviders.fontsource()` for Geist + Geist Mono.
 - `src/layouts/base-layout.astro` provides the new chrome; per-route layouts (page/post/author) carry the inner `max-w-3xl` container.
@@ -67,6 +69,7 @@ Shipped 2026-05-13 across two pieces of work:
 **Why next:** Phase 3's pagebuilder is live; image-bearing blocks (e.g. hero with background image) become possible, and the storage convention is already set.
 
 **Linear tickets (filed 2026-05-13, Hotrod project):**
+
 - ROB-1990 — Add Vercel Blob image support (`heroImage`, `avatar`, inline `image` ref, `<BlobImage>` component)
 - ROB-1991 — Add Mux video support (`<MuxVideo>` component wrapping `@mux/mux-player`, inline `video` ref)
 - ROB-1992 — Validate blob keys against a build-time manifest (blocked by ROB-1990)
@@ -78,7 +81,8 @@ Shipped 2026-05-13 across two pieces of work:
 **Why fifth:** ergonomics multiplier for everyone using the starter via an agent, and only meaningful once Phases 2–4 are real.
 
 **Scope:**
-- Root-level `CLAUDE.md` covering: how content is structured, frontmatter schemas, where to put new posts/authors/pages, the kebab-case + strict-Zod rules, how to use design tokens and blocks (Phase 2–3), how to add media (Phase 4), and what *not* to do (don't drop binaries in `/public`, don't add fields without updating the schema).
+
+- Root-level `CLAUDE.md` covering: how content is structured, frontmatter schemas, where to put new posts/authors/pages, the kebab-case + strict-Zod rules, how to use design tokens and blocks (Phase 2–3), how to add media (Phase 4), and what _not_ to do (don't drop binaries in `/public`, don't add fields without updating the schema).
 - A short "When the build fails, here's how to read the error" section pointing at the custom Zod messages.
 
 **Out of scope:** generic Astro docs (link to Astro instead). This is a Hotrod-specific orientation.

@@ -14,16 +14,16 @@ Source: `app/page.tsx` in `jonoroboto/v0-taxi-landing-page` (Next.js + Tailwind 
 
 ## Section → block mapping
 
-| v0 section            | Hotrod block (or chrome) | Background    |
-| --------------------- | ------------------------ | ------------- |
-| Top nav strip         | chrome (base-layout)     | black on yellow |
-| "FAST. SAFE. …"       | `hero`                   | yellow        |
-| Stats row             | `figures`                | black         |
-| "OUR SERVICES"        | `card-grid`              | yellow        |
-| "WHY CHOOSE US"       | `feature-strip`          | black         |
-| "SIMPLE PRICING"      | `pricing`                | yellow        |
-| "READY TO RIDE?"      | `cta-banner`             | black         |
-| Footer                | chrome (base-layout)     | yellow        |
+| v0 section       | Hotrod block (or chrome) | Background      |
+| ---------------- | ------------------------ | --------------- |
+| Top nav strip    | chrome (base-layout)     | black on yellow |
+| "FAST. SAFE. …"  | `hero`                   | yellow          |
+| Stats row        | `figures`                | black           |
+| "OUR SERVICES"   | `card-grid`              | yellow          |
+| "WHY CHOOSE US"  | `feature-strip`          | black           |
+| "SIMPLE PRICING" | `pricing`                | yellow          |
+| "READY TO RIDE?" | `cta-banner`             | black           |
+| Footer           | chrome (base-layout)     | yellow          |
 
 Checkerboard dividers sit between sections — they are NOT block-internal. They are emitted by `<PageSections>` between adjacent blocks (and at the top + bottom of the block run, to match v0's flanking dividers).
 
@@ -35,12 +35,14 @@ All schemas are `.strict()` with human-readable Zod messages aimed at non-techni
 
 ```ts
 // src/blocks/_shared/button-schema.ts
-export const buttonSchema = z.object({
-  label: requiredString('label'),
-  href: requiredString('href'),
-  variant: z.enum(['filled', 'outlined']).default('filled'),
-  icon: z.string().optional(), // lucide icon name, e.g. 'phone' or 'map-pin'
-}).strict();
+export const buttonSchema = z
+  .object({
+    label: requiredString("label"),
+    href: requiredString("href"),
+    variant: z.enum(["filled", "outlined"]).default("filled"),
+    icon: z.string().optional(), // lucide icon name, e.g. 'phone' or 'map-pin'
+  })
+  .strict();
 ```
 
 Icon names are bare lucide slugs (e.g. `'phone'`, `'map-pin'`, `'car'`); the component prefixes `lucide:` for `astro-icon`.
@@ -246,16 +248,16 @@ Dividers belong to **the block** when the block has a black background. The rule
 
 On the homepage (alternating yellow / black / yellow / black / yellow / black / yellow):
 
-| Boundary | Divider source |
-| -------- | --------------- |
-| header(black) → hero(yellow) | base-layout (existing) |
-| hero(yellow) → figures(black) | figures block's TOP |
-| figures(black) → card-grid(yellow) | figures block's BOTTOM |
-| card-grid(yellow) → feature-strip(black) | feature-strip's TOP |
-| feature-strip(black) → pricing(yellow) | feature-strip's BOTTOM |
-| pricing(yellow) → cta-banner(black) | cta-banner's TOP |
-| cta-banner(black) → footer(yellow) | cta-banner's BOTTOM |
-| footer(yellow) → end of page | base-layout (new) |
+| Boundary                                 | Divider source         |
+| ---------------------------------------- | ---------------------- |
+| header(black) → hero(yellow)             | base-layout (existing) |
+| hero(yellow) → figures(black)            | figures block's TOP    |
+| figures(black) → card-grid(yellow)       | figures block's BOTTOM |
+| card-grid(yellow) → feature-strip(black) | feature-strip's TOP    |
+| feature-strip(black) → pricing(yellow)   | feature-strip's BOTTOM |
+| pricing(yellow) → cta-banner(black)      | cta-banner's TOP       |
+| cta-banner(black) → footer(yellow)       | cta-banner's BOTTOM    |
+| footer(yellow) → end of page             | base-layout (new)      |
 
 8 dividers total, matching v0.
 

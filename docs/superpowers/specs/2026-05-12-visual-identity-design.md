@@ -11,20 +11,20 @@ Apply Hotrod's actual visual brand to the live site at `hotrod.robotostudio.com`
 
 ## Why Phase 2 exists
 
-- The source repo (`v0-taxi-landing-page`) is literally branded `HOTROD` in its header — its design *is* Hotrod's visual identity.
+- The source repo (`v0-taxi-landing-page`) is literally branded `HOTROD` in its header — its design _is_ Hotrod's visual identity.
 - The site is currently unstyled (Tailwind base + `@tailwindcss/typography` defaults). Branding it makes the production deploy feel real.
-- This phase is intentionally scoped *before* the pagebuilder work (Phase 3) so the block system in Phase 3 is designed against a real, live visual language.
+- This phase is intentionally scoped _before_ the pagebuilder work (Phase 3) so the block system in Phase 3 is designed against a real, live visual language.
 
 ## Phase ordering change
 
 This phase reshuffles the roadmap in `docs/next-up.md`:
 
-| Phase | Was | Becomes |
-|---|---|---|
-| 2 | Media support | **Visual identity + chrome (this spec)** |
-| 3 | `CLAUDE.md` | **Pagebuilder blocks for `pages` collection** |
-| 4 | — | Media support (Vercel Blob + Mux) |
-| 5 | — | `CLAUDE.md` |
+| Phase | Was           | Becomes                                       |
+| ----- | ------------- | --------------------------------------------- |
+| 2     | Media support | **Visual identity + chrome (this spec)**      |
+| 3     | `CLAUDE.md`   | **Pagebuilder blocks for `pages` collection** |
+| 4     | —             | Media support (Vercel Blob + Mux)             |
+| 5     | —             | `CLAUDE.md`                                   |
 
 `docs/next-up.md` is updated as part of this phase's final task.
 
@@ -57,18 +57,18 @@ Explicitly out of scope:
 
 ## Decisions and reasoning
 
-| Decision | Choice | Why |
-|---|---|---|
-| Depth of design lift | Visual identity only (palette, fonts, chrome, prose styling) | Hotrod's pitch is "an agent can grok the surface in one read." Pulling the full shadcn/Radix React layer doubles that surface. |
-| Component framework | Astro-only, no React | `@astrojs/react` would add a new component language. The chrome doesn't need it; Phase 3 blocks won't either. |
-| Routes | Keep all current routes | The route structure *is* the demonstration value of Hotrod as a starter. |
-| Token system shape | shadcn-style CSS custom properties mapped via Tailwind v4 `@theme inline`, **trimmed** | Matches the source. Trimming (no dark, no chart, no sidebar) keeps the file scannable. |
-| Fonts | Astro 6 experimental `fonts` integration with `fontsource` provider | Cleaner than `@fontsource` direct npm imports; documented experimental-API risk surfaced in README. |
-| Icons | Defer to Phase 3 | The chrome has no icons. Decision belongs with block-component design. |
-| Vercel Analytics | Skip | PostHog will land in its own phase later. |
-| Page content rewrites | None | The bold display treatment is a Phase 3 (pagebuilder) thing. Phase 2 keeps a clean diff. |
-| Stale screenshots | Delete `homepage.png`, `hotrod-home.png` from repo root | Show pre-design state; misleading once new design ships. New screenshots, if wanted, can be added later. |
-| Pagebuilder | Out of scope, Phase 3 | Design lock-ins are easier once you can see the design rendered. |
+| Decision              | Choice                                                                                 | Why                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Depth of design lift  | Visual identity only (palette, fonts, chrome, prose styling)                           | Hotrod's pitch is "an agent can grok the surface in one read." Pulling the full shadcn/Radix React layer doubles that surface. |
+| Component framework   | Astro-only, no React                                                                   | `@astrojs/react` would add a new component language. The chrome doesn't need it; Phase 3 blocks won't either.                  |
+| Routes                | Keep all current routes                                                                | The route structure _is_ the demonstration value of Hotrod as a starter.                                                       |
+| Token system shape    | shadcn-style CSS custom properties mapped via Tailwind v4 `@theme inline`, **trimmed** | Matches the source. Trimming (no dark, no chart, no sidebar) keeps the file scannable.                                         |
+| Fonts                 | Astro 6 experimental `fonts` integration with `fontsource` provider                    | Cleaner than `@fontsource` direct npm imports; documented experimental-API risk surfaced in README.                            |
+| Icons                 | Defer to Phase 3                                                                       | The chrome has no icons. Decision belongs with block-component design.                                                         |
+| Vercel Analytics      | Skip                                                                                   | PostHog will land in its own phase later.                                                                                      |
+| Page content rewrites | None                                                                                   | The bold display treatment is a Phase 3 (pagebuilder) thing. Phase 2 keeps a clean diff.                                       |
+| Stale screenshots     | Delete `homepage.png`, `hotrod-home.png` from repo root                                | Show pre-design state; misleading once new design ships. New screenshots, if wanted, can be added later.                       |
+| Pagebuilder           | Out of scope, Phase 3                                                                  | Design lock-ins are easier once you can see the design rendered.                                                               |
 
 ## Architecture
 
@@ -79,22 +79,22 @@ Two surfaces change. Everything else stays the same.
 Becomes the home of Hotrod's design tokens. Structure:
 
 ```css
-@import 'tailwindcss';
+@import "tailwindcss";
 @plugin '@tailwindcss/typography';
 
 :root {
   /* Palette */
-  --background: #FFD700;
+  --background: #ffd700;
   --foreground: #000000;
-  --card: #FFEB3B;
+  --card: #ffeb3b;
   --card-foreground: #000000;
   --primary: #000000;
-  --primary-foreground: #FFD700;
-  --secondary: #FFC107;
+  --primary-foreground: #ffd700;
+  --secondary: #ffc107;
   --secondary-foreground: #000000;
-  --muted: #F5D000;
+  --muted: #f5d000;
   --muted-foreground: #333333;
-  --accent: #FFEB3B;
+  --accent: #ffeb3b;
   --accent-foreground: #000000;
   --border: #000000;
 
@@ -128,7 +128,7 @@ Becomes the home of Hotrod's design tokens. Structure:
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   /* Restyle prose for yellow background. Black headings, slightly muted body. */
@@ -199,14 +199,14 @@ interface Props {
   class?: string;
 }
 
-const { rows = 2, squareSize = 28, class: className = '' } = Astro.props;
+const { rows = 2, squareSize = 28, class: className = "" } = Astro.props;
 const height = rows * squareSize;
 const tileSize = squareSize * 2;
 const halfSize = squareSize;
 ---
 
 <div
-  class:list={['w-full', className]}
+  class:list={["w-full", className]}
   style={`
     height: ${height}px;
     background-color: var(--background);
@@ -228,14 +228,14 @@ Uses the CSS custom properties so the divider stays in sync if the palette ever 
 Adds the experimental fonts block alongside the existing adapter and integrations:
 
 ```js
+import mdx from "@astrojs/mdx";
+import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
-  output: 'static',
+  output: "static",
   adapter: vercel({ imageService: true }),
   integrations: [mdx()],
   vite: {
@@ -245,13 +245,13 @@ export default defineConfig({
     fonts: [
       {
         provider: fontProviders.fontsource(),
-        name: 'Geist',
-        cssVariable: '--font-sans',
+        name: "Geist",
+        cssVariable: "--font-sans",
       },
       {
         provider: fontProviders.fontsource(),
-        name: 'Geist Mono',
-        cssVariable: '--font-mono',
+        name: "Geist Mono",
+        cssVariable: "--font-mono",
       },
     ],
   },
