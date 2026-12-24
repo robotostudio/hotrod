@@ -5,6 +5,7 @@ import { Font } from "astro:assets";
 import CheckerboardDivider from "../components/checkerboard-divider.astro";
 import SiteFooter from "../components/site-footer.astro";
 import SiteNav from "../components/site-nav.astro";
+import Snowfall from "../components/snowfall.astro";
 
 interface AuthorMeta {
   name: string;
@@ -202,6 +203,8 @@ const resolvedJsonLd = jsonLd ?? buildDefaultJsonLd();
   <body
     class="min-h-screen bg-background font-sans text-foreground antialiased"
   >
+    <Snowfall />
+
     <SiteNav />
 
     <CheckerboardDivider />
