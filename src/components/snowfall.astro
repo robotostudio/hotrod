@@ -1,0 +1,62 @@
+---
+const FLAKES = 40;
+
+const flakes = Array.from({ length: FLAKES }, (_, i) => {
+  const seed = (i * 37 + 11) % 100;
+  return {
+    left: (i * 100) / FLAKES + (seed % 5) * 0.4,
+    size: 8 + (seed % 7) * 2,
+    duration: 8 + (seed % 9),
+    delay: -((seed * 7) % 16),
+    drift: (seed % 2 === 0 ? 1 : -1) * (15 + (seed % 5) * 6),
+  };
+});
+---
+
+<div class="snowfall" aria-hidden="true">
+  {
+    flakes.map((f) => (
+      <span
+        class="snowflake"
+        style={`left:${f.left}%;font-size:${f.size}px;animation-duration:${f.duration}s;animation-delay:${f.delay}s;--drift:${f.drift}px`}
+      >
+        ❄
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -2rem;
+    color: var(--foreground);
+    opacity: 0.7;
+    animation-name: snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes snowfall {
+    from {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate3d(var(--drift), 110vh, 0) rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snowfall {
+      display: none;
+    }
+  }
+</style>

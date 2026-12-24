@@ -148,7 +148,7 @@ function homeVariant(): Node {
           gap: 20,
         },
         children: [
-          homeWord("CALL 1800", BLACK),
+          homeWord("MERRY XMAS", BLACK),
           container({
             style: {
               backgroundColor: BLACK,
@@ -158,7 +158,7 @@ function homeVariant(): Node {
               paddingRight: 32,
               display: "flex",
             },
-            children: [homeWord("HOT ROD", YELLOW)],
+            children: [homeWord("EVERYONE", YELLOW)],
           }),
         ],
       }),
